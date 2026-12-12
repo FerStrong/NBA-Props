@@ -1,0 +1,16 @@
+{
+  "source": "espn",
+  "season": null,
+  "players": [
+    {"name": "Scottie Barnes", "id": 4433134},
+    {"name": "Deni Avdija", "id": 4683021},
+    {"name": "Donovan Clingan", "id": 5105565},
+    {"name": "Shai Gilgeous-Alexander", "id": 4278073},
+    {"name": "Stephen Curry", "id": 3975},
+    {"name": "Stephon Castle"},
+    {"name": "Jayson Tatum", "id": 4065648},
+    {"name": "Paul George", "id": 4251},
+    {"name": "Derrick White", "id": 3078576},
+    {"name": "Payton Pritchard", "id": 4066354}
+  ]
+}
