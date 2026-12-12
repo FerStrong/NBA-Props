@@ -140,10 +140,61 @@ jobs:
           assert matched, "No tracked players matched the current ESPN rosters."
           PY
 
+      - name: Browser-test dashboard and ESPN CORS
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8000 --directory site >/tmp/nba-props-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          python - <<'PY'
+          import asyncio
+          import json
+          from pathlib import Path
+          from playwright.async_api import async_playwright
+
+          async def main():
+              errors = []
+              failed_requests = []
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  page.on("requestfailed", lambda request: failed_requests.append({"url": request.url, "failure": request.failure}))
+                  await page.goto("http://127.0.0.1:8000", wait_until="domcontentloaded")
+                  await page.wait_for_selector("#rosterGrid", timeout=15000)
+                  await page.wait_for_timeout(30000)
+                  await page.screenshot(path="dashboard-preview.png", full_page=True)
+                  state = await page.evaluate("""() => ({
+                    title: document.title,
+                    rosterText: document.querySelector('#rosterGrid')?.innerText || '',
+                    teams: [...document.querySelectorAll('#rosterGrid .roster-team')].length,
+                    cards: [...document.querySelectorAll('#rosterGrid .player-card')].length,
+                    teamOptions: document.querySelector('#rosterTeam')?.options.length || 0,
+                    positionOptions: document.querySelector('#rosterPosition')?.options.length || 0,
+                    playerCount: window.PL?.length ?? null
+                  })""")
+                  Path("browser-test-report.json").write_text(json.dumps({
+                      "page": state, "pageErrors": errors, "failedRequests": failed_requests
+                  }, indent=2))
+                  print(json.dumps({"page": state, "pageErrors": errors, "failedRequests": failed_requests}, indent=2))
+                  await browser.close()
+                  assert state["cards"] > 0, "No tracked player cards rendered in Chromium."
+                  assert state["teams"] > 0, "No NBA team groups rendered in Chromium."
+                  assert state["positionOptions"] > 1, "ESPN position filter did not populate."
+                  assert not any("site.api.espn.com" in x["url"] for x in failed_requests), "ESPN requests failed in browser; check CORS/network."
+                  assert not errors, "Browser JavaScript errors were reported."
+
+          asyncio.run(main())
+          PY
+
       - name: Upload safe dashboard preview
         uses: actions/upload-artifact@v4
         with:
           name: nba-props-dashboard-preview
-          path: site/
+          path: |
+            site/
+            dashboard-preview.png
+            browser-test-report.json
           if-no-files-found: error
           retention-days: 7
