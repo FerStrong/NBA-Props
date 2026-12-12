@@ -4,6 +4,7 @@ name: Update stats and publish site
 on:
   push:
     branches:
+      - main
       - feature/full-league-dashboard-2026-12-12
   workflow_dispatch:
   schedule:
