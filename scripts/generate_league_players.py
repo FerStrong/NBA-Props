@@ -87,30 +87,35 @@ while True:
             "first_entry_sample": athletes[0] if athletes else None,
         }
 
+    category_definitions = {
+        category.get("name"): category
+        for category in (leaders.get("categories") or [])
+        if isinstance(category, dict)
+    }
+
     def find_points_per_game(entry):
-        # ESPN v3 returns each athlete's stats as category objects. The
-        # category's names and values arrays share the same index positions.
-        categories = entry.get("categories") or []
-        for category in categories:
-            if not isinstance(category, dict) or category.get("name") != "offensive":
-                continue
-            names = category.get("names") or []
-            values = category.get("values") or []
-            try:
-                index = names.index("avgPoints")
-                value = values[index]
-                if value not in (None, ""):
-                    return float(value)
-            except (ValueError, IndexError, TypeError):
-                pass
-            totals = category.get("totals") or []
-            try:
-                index = names.index("avgPoints")
-                value = totals[index]
-                if value not in (None, ""):
-                    return float(str(value).replace(",", ""))
-            except (ValueError, IndexError, TypeError):
-                pass
+        # ESPN puts stat names in the top-level category definitions, while
+        # each athlete's category contains only aligned values/totals arrays.
+        athlete_categories = {
+            category.get("name"): category
+            for category in (entry.get("categories") or [])
+            if isinstance(category, dict)
+        }
+        definition = category_definitions.get("offensive") or {}
+        athlete_offense = athlete_categories.get("offensive") or {}
+        names = definition.get("names") or []
+        values = athlete_offense.get("values") or []
+        totals = athlete_offense.get("totals") or []
+        try:
+            index = names.index("avgPoints")
+        except ValueError:
+            return None
+        for source in (values, totals):
+            if index < len(source) and source[index] not in (None, ""):
+                try:
+                    return float(str(source[index]).replace(",", ""))
+                except (TypeError, ValueError):
+                    continue
         return None
 
     for entry in athletes:
