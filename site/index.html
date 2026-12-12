@@ -199,18 +199,42 @@ function drawRoster(){
  $("rosterGrid").querySelectorAll("[data-roster-player]").forEach(b=>b.onclick=()=>selectRosterPlayer(PL.find(p=>p.id===b.dataset.rosterPlayer)));
 }
 async function loadPlayerMetadata(){
- $("rosterGrid").innerHTML='<p class="note">Loading current team and position data from ESPN…</p>';
- await Promise.all(PL.map(async p=>{
-  if(!p.espn_id)return;
-  try{
-   const response=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/athletes/${p.espn_id}`,{cache:"no-store"});
-   if(!response.ok)throw new Error("ESPN lookup failed");
-   const data=await response.json(),a=data.athlete||data,t=a.team||data.team||{},pos=a.position||{};
-   const ab=(t.abbreviation||t.shortDisplayName||"").toUpperCase();
-   const color=String(t.color||"").replace("#","");
-   PLAYER_META[String(p.espn_id)]={teamAbbr:ab,teamName:t.displayName||t.name||t.location&&t.name||ab,position:pos.abbreviation||pos.displayName||pos.name||"",teamColor:/^[0-9a-f]{6}$/i.test(color)?color:"",logo:(t.logos&&t.logos[0]&&t.logos[0].href)|| (ab?`https://a.espncdn.com/i/teamlogos/nba/500/${ab.toLowerCase()}.png`:"")};
-  }catch(e){PLAYER_META[String(p.espn_id)]={};}
- }));
+ $("rosterGrid").innerHTML='<p class="note">Loading current NBA rosters from ESPN…</p>';
+ const tracked=new Set(PL.map(p=>String(p.espn_id||"")).filter(Boolean));
+ try{
+  const response=await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams",{cache:"no-store"});
+  if(!response.ok)throw new Error("ESPN teams request failed");
+  const data=await response.json();
+  const entries=data.sports?.[0]?.leagues?.[0]?.teams||[];
+  const teams=entries.map(x=>x.team).filter(t=>t&&t.id);
+  let next=0;
+  const worker=async()=>{
+   while(next<teams.length){
+    const team=teams[next++];
+    try{
+     const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${team.id}/roster`,{cache:"no-store"});
+     if(!r.ok)continue;
+     const roster=await r.json();
+     const athletes=roster.athletes||[];
+     for(const a of athletes){
+      const id=String(a.id||"");
+      if(!tracked.has(id))continue;
+      const pos=a.position||{},color=String(team.color||"").replace("#","");
+      PLAYER_META[id]={
+       teamAbbr:String(team.abbreviation||"").toUpperCase(),
+       teamName:team.displayName||team.name||team.abbreviation||"Unknown team",
+       position:pos.displayName||pos.abbreviation||pos.name||"",
+       teamColor:/^[0-9a-f]{6}$/i.test(color)?color:"",
+       logo:team.logos?.[0]?.href||""
+      };
+     }
+    }catch(e){}
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(6,teams.length)},worker));
+ }catch(e){
+  console.warn("Could not load ESPN roster metadata",e);
+ }
  drawRoster();
 }
 ["rosterSearch","rosterTeam","rosterPosition"].forEach(id=>$(id).addEventListener(id==="rosterSearch"?"input":"change",drawRoster));
