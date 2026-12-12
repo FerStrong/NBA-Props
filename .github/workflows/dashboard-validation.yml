@@ -1,0 +1,76 @@
+name: Validate dashboard preview
+
+on:
+  push:
+    branches:
+      - feature/team-position-dashboard
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check dashboard JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.inline = "src" not in attrs and attrs.get("type", "").lower() not in ("application/json", "application/ld+json")
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.inline:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.inline:
+                      self.parts.append("".join(self.current))
+                      self.inline = False
+
+          parser = Scripts()
+          parser.feed(Path("site/index.html").read_text(encoding="utf-8"))
+          if not parser.parts:
+              raise SystemExit("No inline JavaScript found to validate.")
+          Path("/tmp/dashboard-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
+          print(f"Extracted {len(parser.parts)} inline script block(s).")
+          PY
+          node --check /tmp/dashboard-inline.js
+
+      - name: Validate published player data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          players = json.loads(Path("site/data/players.json").read_text(encoding="utf-8"))
+          status = json.loads(Path("site/data/status.json").read_text(encoding="utf-8"))
+          assert isinstance(players, list) and players, "Player data is empty or invalid."
+          assert all(p.get("id") and p.get("name") and isinstance(p.get("G"), list) for p in players), "A player record is missing required fields."
+          missing = [p.get("name", "unnamed") for p in players if not p.get("espn_id")]
+          assert not missing, f"Missing ESPN IDs: {missing}"
+          ids = [str(p["espn_id"]) for p in players]
+          assert len(ids) == len(set(ids)), "Duplicate ESPN player IDs found."
+          print(f"Validated {len(players)} player records; all have unique ESPN IDs and game logs.")
+          print(f"Data source: {status.get('source', 'unknown')}")
+          PY
