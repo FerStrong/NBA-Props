@@ -215,7 +215,18 @@ async function loadPlayerMetadata(){
      const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${team.id}/roster`,{cache:"no-store"});
      if(!r.ok)continue;
      const roster=await r.json();
-     const athletes=roster.athletes||[];
+     const flattenRoster=(items,groupPosition="")=>{
+      const found=[];
+      for(const item of (items||[])){
+       if(item&&Array.isArray(item.items)){
+        found.push(...flattenRoster(item.items,item.position||item.name||groupPosition));
+       }else if(item&&item.id){
+        found.push({...item,_groupPosition:groupPosition});
+       }
+      }
+      return found;
+     };
+     const athletes=flattenRoster(roster.athletes||[]);
      for(const a of athletes){
       const id=String(a.id||"");
       if(!tracked.has(id))continue;
@@ -223,7 +234,7 @@ async function loadPlayerMetadata(){
       PLAYER_META[id]={
        teamAbbr:String(team.abbreviation||"").toUpperCase(),
        teamName:team.displayName||team.name||team.abbreviation||"Unknown team",
-       position:pos.displayName||pos.abbreviation||pos.name||"",
+       position:pos.abbreviation||pos.displayName||pos.name||a._groupPosition||"",
        teamColor:/^[0-9a-f]{6}$/i.test(color)?color:"",
        logo:team.logos?.[0]?.href||""
       };
