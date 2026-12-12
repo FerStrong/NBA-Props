@@ -160,6 +160,21 @@ jobs:
                   await page.wait_for_selector("#rosterGrid", timeout=15000)
                   await page.wait_for_timeout(30000)
                   await page.screenshot(path="dashboard-preview.png", full_page=True)
+                  await page.locator("#rosterTeam").select_option(label="Boston Celtics")
+                  team_cards = await page.locator("#rosterGrid .player-card").count()
+                  assert team_cards == 4, f"Boston Celtics filter returned {team_cards} cards, expected 4."
+                  await page.locator("#rosterTeam").select_option(label="All teams")
+                  await page.locator("#rosterPosition").select_option(label="C")
+                  center_cards = await page.locator("#rosterGrid .player-card").count()
+                  assert center_cards > 0, "Center position filter returned no players."
+                  await page.locator("#rosterPosition").select_option(label="All positions")
+                  await page.locator("#rosterSearch").fill("Stephen Curry")
+                  search_cards = await page.locator("#rosterGrid .player-card").count()
+                  assert search_cards == 1, f"Player search returned {search_cards} cards, expected 1."
+                  await page.locator("#rosterSearch").fill("")
+                  await page.locator("#rosterGrid [data-roster-player]").first.click()
+                  loaded_log = await page.locator("#log").input_value()
+                  assert "DATE" in loaded_log and "PTS" in loaded_log, "Player card did not load the saved game log."
                   state = await page.evaluate("""() => ({
                     title: document.title,
                     rosterText: document.querySelector('#rosterGrid')?.innerText || '',
@@ -167,7 +182,9 @@ jobs:
                     cards: [...document.querySelectorAll('#rosterGrid .player-card')].length,
                     teamOptions: document.querySelector('#rosterTeam')?.options.length || 0,
                     positionOptions: document.querySelector('#rosterPosition')?.options.length || 0,
-                    playerCount: window.PL?.length ?? null
+                    playerCount: window.PL?.length ?? null,
+                    loadedPlayer: document.querySelector("#pl")?.value || "",
+                    loadedLogRows: (document.querySelector("#log")?.value || "").split("\\n").length
                   })""")
                   Path("browser-test-report.json").write_text(json.dumps({
                       "page": state, "pageErrors": errors, "failedRequests": failed_requests
@@ -177,6 +194,8 @@ jobs:
                   assert state["cards"] > 0, "No tracked player cards rendered in Chromium."
                   assert state["teams"] > 0, "No NBA team groups rendered in Chromium."
                   assert state["positionOptions"] > 1, "ESPN position filter did not populate."
+                  assert state["teamOptions"] > 1, "ESPN team filter did not populate."
+                  assert state["loadedPlayer"], "Player card did not select a player."
                   assert not failed_requests, "Browser reported failed requests."
                   assert not errors, "Browser JavaScript errors were reported."
 
