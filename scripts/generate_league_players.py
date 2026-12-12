@@ -82,6 +82,8 @@ while True:
             "top_level_keys": list(leaders.keys()),
             "athlete_count": len(athletes),
             "first_entry_keys": list(athletes[0].keys()) if athletes else [],
+            "top_level_categories": leaders.get("categories"),
+            "first_entry_categories": (athletes[0].get("categories") if athletes else None),
             "first_entry_sample": athletes[0] if athletes else None,
         }
 
