@@ -1,1 +1,48 @@
-{"updated": null, "source": "BALLDONTLIE API (api.balldontlie.io)", "players": {}, "errors": []}
+{
+ "updated": "2026-12-12T20:24:23+00:00",
+ "source": "ESPN game-log data (unofficial endpoint, not an official API)",
+ "season": 2026,
+ "players": {
+  "scottie-barnes": {
+   "games": 17,
+   "last_game": "Thu 12/10"
+  },
+  "deni-avdija": {
+   "games": 22,
+   "last_game": "Thu 12/10"
+  },
+  "donovan-clingan": {
+   "games": 24,
+   "last_game": "Thu 12/10"
+  },
+  "shai-gilgeous-alexander": {
+   "games": 23,
+   "last_game": "Thu 12/10"
+  },
+  "stephen-curry": {
+   "games": 12,
+   "last_game": "Thu 12/10"
+  },
+  "stephon-castle": {
+   "games": 24,
+   "last_game": "Tue 12/8"
+  },
+  "jayson-tatum": {
+   "games": 22,
+   "last_game": "Tue 12/8"
+  },
+  "paul-george": {
+   "games": 20,
+   "last_game": "Tue 12/8"
+  },
+  "derrick-white": {
+   "games": 23,
+   "last_game": "Tue 12/8"
+  },
+  "payton-pritchard": {
+   "games": 24,
+   "last_game": "Tue 12/8"
+  }
+ },
+ "errors": []
+}
