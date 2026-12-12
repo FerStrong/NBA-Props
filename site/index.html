@@ -23,10 +23,36 @@ button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer}b
 .ok{border-color:var(--hit)}.bad{border-color:var(--miss)}
 .err{color:var(--miss)}details{margin-top:12px;border-top:1px solid var(--ln);padding-top:8px}summary{cursor:pointer;padding:4px 0}.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}.note{font-size:.85rem;color:var(--mu)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:6px;border-bottom:1px solid var(--ln);text-align:left}
+.roster-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.roster-tools label{display:grid;gap:4px;font-size:.85rem;color:var(--mu)}
+.roster-tools input,.roster-tools select{min-width:150px}
+.roster-groups{display:grid;gap:14px;margin-top:14px}
+.roster-team{border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg)}
+.roster-team-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.roster-team-head img{width:34px;height:34px;object-fit:contain}
+.roster-team-head h3{font-family:"Barlow Condensed",Impact,sans-serif;font-size:1.2rem;margin:0}
+.roster-team-head small{color:var(--mu)}
+.roster-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.player-card{border:1px solid var(--ln);border-top:3px solid var(--team-color,var(--ac));border-radius:8px;padding:10px;background:var(--sf);min-width:0}
+.player-card strong{display:block;line-height:1.2;margin-bottom:5px}
+.player-card .player-meta{font-size:.8rem;color:var(--mu);margin-bottom:9px}
+.player-card button{width:100%;padding:6px;font-size:.85rem}
+.position-chip{display:inline-block;border:1px solid var(--ln);border-radius:20px;padding:1px 7px;font-size:.72rem;margin-right:5px}
+.roster-empty{color:var(--mu);padding:12px;border:1px dashed var(--ln);border-radius:8px}
+
 </style></head><body><main>
 <h1>Prop Lab</h1>
 <p class="sub">Paste a player’s game log from ESPN (select the table on their game log page and copy it). It ranks the strongest lines for you automatically, and every number is computed from what you paste — nothing is estimated or filled in.</p>
-<section id="lib" hidden><h2>Players (updated automatically)</h2><div class="row"><label>Load a player<select id="ps"><option value="">Choose a player</option></select></label></div><p id="pm" class="note">Enter a name, paste a game log below and press Save player. To update, load the player, paste their newest games or the full log over it, and save again: new games are added, changed games are updated, and nothing is counted twice.</p></section>
+<section id="roster">
+<h2>NBA player directory</h2>
+<p class="note">Browse your tracked players by NBA team and position. Team, position, logo, and colors are looked up from ESPN when available; your saved game logs and projections are unchanged.</p>
+<div class="roster-tools">
+<label>Search players<input id="rosterSearch" type="search" placeholder="Search a player"></label>
+<label>NBA team<select id="rosterTeam"><option value="">All teams</option></select></label>
+<label>Position<select id="rosterPosition"><option value="">All positions</option></select></label>
+</div>
+<div id="rosterGrid" class="roster-groups"><p class="note">Loading player directory…</p></div>
+</section><section id="lib" hidden><h2>Players (updated automatically)</h2><div class="row"><label>Load a player<select id="ps"><option value="">Choose a player</option></select></label></div><p id="pm" class="note">Enter a name, paste a game log below and press Save player. To update, load the player, paste their newest games or the full log over it, and save again: new games are added, changed games are updated, and nothing is counted twice.</p></section>
 <section><h2>Game log</h2>
 <textarea id="log" placeholder="Paste the ESPN game log table here (needs a header row with DATE, OPP, MIN, 3PT, REB, AST, BLK, STL, TO, PTS)"></textarea>
 <div class="row"><label>Player<input id="pl" placeholder="Player name"></label>
@@ -134,7 +160,7 @@ const auto=()=>{const R=scan();if(R&&R[0]){const r=R[0];$("st").value=r.s;$("ln"
 $("log").oninput=auto;["tg","dr","mg","sb","tn"].forEach(i=>$(i).onchange=scan);$("sc").onchange=scan;$("em").onchange=$("nf").onchange=()=>{scan();$("log").value.trim()&&run()};
 let db=null,uid=null,P=[];const col=()=>db.collection("data/users/"+uid);
 function showStatus(st){const e=st&&st.errors&&st.errors.length;$("pm").textContent=st&&st.updated?`Source: ${st.source}. Last successful update: ${new Date(st.updated).toLocaleString()}.${e?" "+st.errors.length+" player(s) failed in the last run and show their previous data.":""}`:"No data yet: the first automatic update hasn\u2019t run."}
-(async()=>{try{const[pl,st]=await Promise.all([fetch("data/players.json",{cache:"no-store"}).then(r=>r.json()),fetch("data/status.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)]);PL=pl.sort((a,b)=>a.name.localeCompare(b.name));$("lib").hidden=false;drawPL();showStatus(st)}catch(e){$("lib").hidden=false;$("pm").textContent="Couldn\u2019t load the player data: "+e.message}})();
+(async()=>{try{const[pl,st]=await Promise.all([fetch("data/players.json",{cache:"no-store"}).then(r=>r.json()),fetch("data/status.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)]);PL=pl.sort((a,b)=>a.name.localeCompare(b.name));$("lib").hidden=false;drawPL();drawRoster();showStatus(st);loadPlayerMetadata()}catch(e){$("lib").hidden=false;$("pm").textContent="Couldn\u2019t load the player data: "+e.message;$("rosterGrid").innerHTML='<p class="roster-empty">Could not load the player directory: '+esc(e.message)+'</p>'}})();
 async function save(){if(!db||!cur)return;const id="p"+Date.now();try{await col().doc(id).set({...cur,id,t:Date.now(),actual:null});$("sv").textContent="Saved"}catch(e){$("sv").textContent="Not saved: "+(e.message||e)}}
 function draw(){const g=P.filter(x=>x.actual!=null);
  const mae=g.length?(g.reduce((s,x)=>s+Math.abs(x.proj-x.actual),0)/g.length).toFixed(2):"—";
@@ -147,7 +173,47 @@ let PL=[];const pcol=()=>db.collection("data/users/"+uid+"/lists/players");
 const dk=s=>{const m=(s||"").match(/(\d+)\/(\d+)/);return m?new Date(m[1]>=9?2000:2001,m[1]-1,m[2])/864e5:NaN};
 const ser=G=>"DATE\tOPP\tRESULT\tMIN\tFG\tFG%\t3PT\t3P%\tFT\tFT%\tREB\tAST\tBLK\tSTL\tPF\tTO\tPTS\n"+G.map(g=>[g.d,g.o,g.r,g.min,"","",g.TPM,"","","",g.REB,g.AST,g.BLK,g.STL,"",g.TO,g.PTS].map(v=>v==null||v===""||(typeof v=="number"&&isNaN(v))?"-":v).join("\t")).join("\n");
 function drawPL(){const s=$("ps"),v=s.value;s.replaceChildren(new Option("Choose a player",""),...PL.map(p=>new Option(`${p.name} (${p.G.length} games)`,p.id)));s.value=v}
-$("ps").onchange=()=>{const p=PL.find(x=>x.id==$("ps").value);if(!p)return;$("pl").value=p.name;$("log").value=ser(p.G);$("nf").checked=true;$("pm").textContent=`${p.name}: ${p.G.length} games saved, last updated ${new Date(p.t).toLocaleString()}.`;auto()};
+function selectRosterPlayer(p){if(!p)return;$("pl").value=p.name;$("log").value=ser(p.G);$("nf").checked=true;$("ps").value=p.id;$("pm").textContent=`${p.name}: ${p.G.length} games saved, last updated ${new Date(p.t).toLocaleString()}.`;auto();$("lib").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("ps").onchange=()=>selectRosterPlayer(PL.find(x=>x.id==$("ps").value));
+
+let PLAYER_META={};
+function metaFor(p){return PLAYER_META[String(p.espn_id)]||{}}
+function drawRoster(){
+ const search=($("rosterSearch").value||"").trim().toLowerCase(),teamFilter=$("rosterTeam").value,posFilter=$("rosterPosition").value;
+ const available=PL.filter(p=>{const m=metaFor(p);return (!search||p.name.toLowerCase().includes(search))&&(!teamFilter||m.teamAbbr===teamFilter)&&(!posFilter||m.position===posFilter)});
+ const teams=[...new Set(PL.map(p=>metaFor(p).teamAbbr).filter(Boolean))].sort();
+ const positions=[...new Set(PL.map(p=>metaFor(p).position).filter(Boolean))].sort();
+ const ts=$("rosterTeam"),tv=ts.value;ts.replaceChildren(new Option("All teams",""),...teams.map(ab=>new Option(PL.map(p=>metaFor(p)).find(m=>m.teamAbbr===ab)?.teamName||ab,ab)));ts.value=tv;
+ const ps=$("rosterPosition"),pv=ps.value;ps.replaceChildren(new Option("All positions",""),...positions.map(pos=>new Option(pos,pos)));ps.value=pv;
+ if(!available.length){$("rosterGrid").innerHTML='<p class="roster-empty">No tracked players match those filters.</p>';return}
+ const grouped={};for(const p of available){const m=metaFor(p),key=m.teamAbbr||"UNASSIGNED";(grouped[key]??=[]).push(p)}
+ $("rosterGrid").innerHTML=Object.keys(grouped).sort((a,b)=>a.localeCompare(b)).map(ab=>{
+  const list=grouped[ab],m=metaFor(list[0]),teamName=m.teamName||"Team information unavailable",logo=m.logo||"",color=m.teamColor?"#"+m.teamColor:"#d9650f";
+  return `<section class="roster-team" style="--team-color:${color}">
+   <div class="roster-team-head">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.hidden=true">`:""}<div><h3>${esc(teamName)}</h3><small>${list.length} tracked player${list.length===1?"":"s"} · ${ab==="UNASSIGNED"?"ESPN team data unavailable":esc(ab)}</small></div></div>
+   <div class="roster-cards">${list.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const x=metaFor(p);return `<article class="player-card" style="--team-color:${x.teamColor?"#"+x.teamColor:color}">
+    <strong>${esc(p.name)}</strong><div class="player-meta"><span class="position-chip">${esc(x.position||"Position unavailable")}</span>${p.G.length} games</div>
+    <button type="button" data-roster-player="${esc(p.id)}">Open player stats</button>
+   </article>`}).join("")}</div></section>`
+ }).join("");
+ $("rosterGrid").querySelectorAll("[data-roster-player]").forEach(b=>b.onclick=()=>selectRosterPlayer(PL.find(p=>p.id===b.dataset.rosterPlayer)));
+}
+async function loadPlayerMetadata(){
+ $("rosterGrid").innerHTML='<p class="note">Loading current team and position data from ESPN…</p>';
+ await Promise.all(PL.map(async p=>{
+  if(!p.espn_id)return;
+  try{
+   const response=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/athletes/${p.espn_id}`,{cache:"no-store"});
+   if(!response.ok)throw new Error("ESPN lookup failed");
+   const data=await response.json(),a=data.athlete||data,t=a.team||data.team||{},pos=a.position||{};
+   const ab=(t.abbreviation||t.shortDisplayName||"").toUpperCase();
+   const color=String(t.color||"").replace("#","");
+   PLAYER_META[String(p.espn_id)]={teamAbbr:ab,teamName:t.displayName||t.name||t.location&&t.name||ab,position:pos.abbreviation||pos.displayName||pos.name||"",teamColor:/^[0-9a-f]{6}$/i.test(color)?color:"",logo:(t.logos&&t.logos[0]&&t.logos[0].href)|| (ab?`https://a.espncdn.com/i/teamlogos/nba/500/${ab.toLowerCase()}.png`:"")};
+  }catch(e){PLAYER_META[String(p.espn_id)]={};}
+ }));
+ drawRoster();
+}
+["rosterSearch","rosterTeam","rosterPosition"].forEach(id=>$(id).addEventListener(id==="rosterSearch"?"input":"change",drawRoster));
 $("psv").onclick=async()=>{const name=$("pl").value.trim();if(!name){$("pm").textContent="Enter the player’s name first.";return}let G;try{G=parse($("log").value).G}catch(e){$("pm").textContent=String(e);return}if(!G.length){$("pm").textContent="No games found in the pasted log.";return}if(!$("nf").checked)G.reverse();
  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),old=PL.find(p=>p.id==id),seen=new Set(),M2=[...G,...(old?old.G:[])].filter(g=>{const k=g.d+"|"+g.o;if(seen.has(k))return false;seen.add(k);return true});
  M2.sort((a,b)=>(dk(b.d)-dk(a.d))||0);const clean=M2.map(g=>Object.fromEntries(Object.entries(g).map(([k,v])=>[k,typeof v=="number"&&isNaN(v)?null:v])));
