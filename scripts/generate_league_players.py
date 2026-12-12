@@ -87,33 +87,36 @@ while True:
             "first_entry_sample": athletes[0] if athletes else None,
         }
 
-    def find_points_per_game(node):
-        if isinstance(node, dict):
-            stat_name = str(node.get("name") or node.get("abbreviation") or "").lower()
-            if stat_name in ("avgpoints", "pointspergame", "ppg"):
-                candidate = node.get("displayValue")
-                if candidate in (None, ""):
-                    candidate = node.get("value")
-                if candidate not in (None, ""):
-                    try:
-                        return float(str(candidate).replace(",", ""))
-                    except (TypeError, ValueError):
-                        pass
-            for value in node.values():
-                result = find_points_per_game(value)
-                if result is not None:
-                    return result
-        elif isinstance(node, list):
-            for value in node:
-                result = find_points_per_game(value)
-                if result is not None:
-                    return result
+    def find_points_per_game(entry):
+        # ESPN v3 returns each athlete's stats as category objects. The
+        # category's names and values arrays share the same index positions.
+        categories = entry.get("categories") or []
+        for category in categories:
+            if not isinstance(category, dict) or category.get("name") != "offensive":
+                continue
+            names = category.get("names") or []
+            values = category.get("values") or []
+            try:
+                index = names.index("avgPoints")
+                value = values[index]
+                if value not in (None, ""):
+                    return float(value)
+            except (ValueError, IndexError, TypeError):
+                pass
+            totals = category.get("totals") or []
+            try:
+                index = names.index("avgPoints")
+                value = totals[index]
+                if value not in (None, ""):
+                    return float(str(value).replace(",", ""))
+            except (ValueError, IndexError, TypeError):
+                pass
         return None
 
     for entry in athletes:
         athlete = entry.get("athlete") or {}
         pid = str(athlete.get("id") or "")
-        ppg = find_points_per_game(entry.get("statistics") or entry.get("categories") or entry)
+        ppg = find_points_per_game(entry)
         if pid and ppg is not None:
             ppg_values[pid] = ppg
 
