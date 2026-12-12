@@ -74,3 +74,34 @@ jobs:
           print(f"Validated {len(players)} player records; all have unique ESPN IDs and game logs.")
           print(f"Data source: {status.get('source', 'unknown')}")
           PY
+
+      - name: Smoke-test ESPN team and roster response shape
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+
+          base = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "NBA-Props-dashboard-validation"})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  return json.load(response)
+
+          data = get(base + "/teams")
+          entries = data.get("sports", [{}])[0].get("leagues", [{}])[0].get("teams", [])
+          teams = [entry.get("team", {}) for entry in entries if entry.get("team", {}).get("id")]
+          assert teams, "ESPN teams endpoint returned no teams in the expected structure."
+          roster = get(base + "/teams/" + str(teams[0]["id"]) + "/roster")
+          athletes = roster.get("athletes", [])
+          assert isinstance(athletes, list) and athletes, "ESPN roster endpoint returned no athlete groups."
+          print(f"ESPN teams endpoint: {len(teams)} teams.")
+          print(f"ESPN roster endpoint: {len(athletes)} top-level athlete groups for {teams[0].get('displayName', teams[0].get('name', 'sample team'))}.")
+          PY
+
+      - name: Upload safe dashboard preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: nba-props-dashboard-preview
+          path: site/
+          if-no-files-found: error
+          retention-days: 7
