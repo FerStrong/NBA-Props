@@ -2,6 +2,9 @@
 name: Update stats and publish site
 
 on:
+  push:
+    branches:
+      - feature/full-league-dashboard-2026-12-12
   workflow_dispatch:
   schedule:
     - cron: "30 10 * * *"
