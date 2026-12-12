@@ -52,7 +52,7 @@ jobs:
           parser.feed(Path("site/index.html").read_text(encoding="utf-8"))
           if not parser.parts:
               raise SystemExit("No inline JavaScript found to validate.")
-          Path("/tmp/dashboard-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
+          Path("/tmp/dashboard-inline.js").write_text("\n".join(parser.parts), encoding="utf-8")
           print(f"Extracted {len(parser.parts)} inline script block(s).")
           PY
           node --check /tmp/dashboard-inline.js
@@ -75,27 +75,69 @@ jobs:
           print(f"Data source: {status.get('source', 'unknown')}")
           PY
 
-      - name: Smoke-test ESPN team and roster response shape
+      - name: Verify every tracked player against all ESPN NBA rosters
         run: |
           python - <<'PY'
+          import concurrent.futures
           import json
           import urllib.request
+          from pathlib import Path
 
-          base = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+          BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+          players = json.loads(Path("site/data/players.json").read_text(encoding="utf-8"))
+          tracked = {str(p["espn_id"]): p["name"] for p in players}
+
           def get(url):
               req = urllib.request.Request(url, headers={"User-Agent": "NBA-Props-dashboard-validation"})
-              with urllib.request.urlopen(req, timeout=25) as response:
+              with urllib.request.urlopen(req, timeout=30) as response:
                   return json.load(response)
 
-          data = get(base + "/teams")
+          data = get(BASE + "/teams")
           entries = data.get("sports", [{}])[0].get("leagues", [{}])[0].get("teams", [])
           teams = [entry.get("team", {}) for entry in entries if entry.get("team", {}).get("id")]
-          assert teams, "ESPN teams endpoint returned no teams in the expected structure."
-          roster = get(base + "/teams/" + str(teams[0]["id"]) + "/roster")
-          athletes = roster.get("athletes", [])
-          assert isinstance(athletes, list) and athletes, "ESPN roster endpoint returned no athlete groups."
-          print(f"ESPN teams endpoint: {len(teams)} teams.")
-          print(f"ESPN roster endpoint: {len(athletes)} top-level athlete groups for {teams[0].get('displayName', teams[0].get('name', 'sample team'))}.")
+          assert len(teams) >= 25, f"Expected NBA team list; received {len(teams)} teams."
+
+          def roster_for(team):
+              roster = get(BASE + "/teams/" + str(team["id"]) + "/roster")
+              found = {}
+              def walk(items, inherited_position=""):
+                  for item in items or []:
+                      if isinstance(item, dict) and isinstance(item.get("items"), list):
+                          walk(item["items"], item.get("position") or item.get("name") or inherited_position)
+                      elif isinstance(item, dict) and item.get("id"):
+                          pos = item.get("position") or {}
+                          found[str(item["id"])] = {
+                              "team": team.get("displayName") or team.get("name") or team.get("abbreviation"),
+                              "abbr": team.get("abbreviation"),
+                              "position": pos.get("abbreviation") or pos.get("displayName") or pos.get("name") or inherited_position,
+                              "logo": bool(team.get("logos")),
+                              "color": bool(team.get("color"))
+                          }
+              walk(roster.get("athletes", []))
+              return found
+
+          found = {}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              for roster in pool.map(roster_for, teams):
+                  found.update(roster)
+
+          matched = set(tracked) & set(found)
+          missing = [name for pid, name in tracked.items() if pid not in found]
+          no_position = [tracked[pid] for pid in matched if not found[pid]["position"]]
+          print(f"ESPN returned {len(teams)} NBA teams and {len(found)} roster entries.")
+          print(f"Matched {len(matched)}/{len(tracked)} tracked players to a current roster.")
+          for pid in sorted(matched, key=lambda x: tracked[x].lower()):
+              info = found[pid]
+              print(f"  MATCH: {tracked[pid]} — {info['team']} ({info['abbr']}), {info['position'] or 'position missing'}")
+          if missing:
+              print("Players not found on a current ESPN roster (may be inactive, traded, or IDs need review):")
+              for name in missing:
+                  print(f"  UNMATCHED: {name}")
+          if no_position:
+              print("Matched players missing position metadata:")
+              for name in no_position:
+                  print(f"  POSITION MISSING: {name}")
+          assert matched, "No tracked players matched the current ESPN rosters."
           PY
 
       - name: Upload safe dashboard preview
