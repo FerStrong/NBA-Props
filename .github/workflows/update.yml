@@ -115,7 +115,9 @@ jobs:
                   if page >= int(pagination.get("pages") or 1) or not leaders.get("athletes"): break
                   page += 1
           except Exception as exc:
-              print(f"WARNING: ESPN scoring leaderboard unavailable; player directory will still update: {exc}")
+              raise RuntimeError(f"ESPN scoring leaderboard unavailable; refusing to publish a directory without season PPG rankings: {exc}")
+          if len(ppg_values) < 100:
+              raise RuntimeError(f"ESPN returned only {len(ppg_values)} scoring averages; refusing to publish incomplete PPG rankings.")
 
           league_players = []
           for pid, player in found.items():
