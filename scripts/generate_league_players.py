@@ -85,22 +85,35 @@ while True:
             "first_entry_sample": athletes[0] if athletes else None,
         }
 
+    def find_points_per_game(node):
+        if isinstance(node, dict):
+            stat_name = str(node.get("name") or node.get("abbreviation") or "").lower()
+            if stat_name in ("avgpoints", "pointspergame", "ppg"):
+                candidate = node.get("displayValue")
+                if candidate in (None, ""):
+                    candidate = node.get("value")
+                if candidate not in (None, ""):
+                    try:
+                        return float(str(candidate).replace(",", ""))
+                    except (TypeError, ValueError):
+                        pass
+            for value in node.values():
+                result = find_points_per_game(value)
+                if result is not None:
+                    return result
+        elif isinstance(node, list):
+            for value in node:
+                result = find_points_per_game(value)
+                if result is not None:
+                    return result
+        return None
+
     for entry in athletes:
         athlete = entry.get("athlete") or {}
         pid = str(athlete.get("id") or "")
-        stats = entry.get("statistics") or entry.get("stats") or []
-        if isinstance(stats, dict):
-            stats = stats.get("stats") or stats.get("statistics") or []
-        ppg = None
-        for stat in stats:
-            if isinstance(stat, dict) and stat.get("name") in ("avgPoints", "pointsPerGame"):
-                ppg = stat.get("displayValue", stat.get("value"))
-                break
-        if pid and ppg not in (None, ""):
-            try:
-                ppg_values[pid] = float(str(ppg).replace(",", ""))
-            except (TypeError, ValueError):
-                pass
+        ppg = find_points_per_game(entry.get("categories") or entry)
+        if pid and ppg is not None:
+            ppg_values[pid] = ppg
 
     pagination = leaders.get("pagination") or {}
     pages = int(pagination.get("pages") or 1)
