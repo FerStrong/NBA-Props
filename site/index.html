@@ -199,52 +199,13 @@ function drawRoster(){
  $("rosterGrid").querySelectorAll("[data-roster-player]").forEach(b=>b.onclick=()=>selectRosterPlayer(PL.find(p=>p.id===b.dataset.rosterPlayer)));
 }
 async function loadPlayerMetadata(){
- $("rosterGrid").innerHTML='<p class="note">Loading current NBA rosters from ESPN…</p>';
- const tracked=new Set(PL.map(p=>String(p.espn_id||"")).filter(Boolean));
+ $("rosterGrid").innerHTML='<p class="note">Loading saved ESPN roster information…</p>';
  try{
-  const response=await fetch("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams",{cache:"no-store"});
-  if(!response.ok)throw new Error("ESPN teams request failed");
-  const data=await response.json();
-  const entries=data.sports?.[0]?.leagues?.[0]?.teams||[];
-  const teams=entries.map(x=>x.team).filter(t=>t&&t.id);
-  let next=0;
-  const worker=async()=>{
-   while(next<teams.length){
-    const team=teams[next++];
-    try{
-     const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${team.id}/roster`,{cache:"no-store"});
-     if(!r.ok)continue;
-     const roster=await r.json();
-     const flattenRoster=(items,groupPosition="")=>{
-      const found=[];
-      for(const item of (items||[])){
-       if(item&&Array.isArray(item.items)){
-        found.push(...flattenRoster(item.items,item.position||item.name||groupPosition));
-       }else if(item&&item.id){
-        found.push({...item,_groupPosition:groupPosition});
-       }
-      }
-      return found;
-     };
-     const athletes=flattenRoster(roster.athletes||[]);
-     for(const a of athletes){
-      const id=String(a.id||"");
-      if(!tracked.has(id))continue;
-      const pos=a.position||{},color=String(team.color||"").replace("#","");
-      PLAYER_META[id]={
-       teamAbbr:String(team.abbreviation||"").toUpperCase(),
-       teamName:team.displayName||team.name||team.abbreviation||"Unknown team",
-       position:pos.abbreviation||pos.displayName||pos.name||a._groupPosition||"",
-       teamColor:/^[0-9a-f]{6}$/i.test(color)?color:"",
-       logo:team.logos?.[0]?.href||""
-      };
-     }
-    }catch(e){}
-   }
-  };
-  await Promise.all(Array.from({length:Math.min(6,teams.length)},worker));
+  const response=await fetch("data/player_metadata.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Saved ESPN roster metadata is unavailable");
+  PLAYER_META=await response.json();
  }catch(e){
-  console.warn("Could not load ESPN roster metadata",e);
+  console.warn("Could not load saved ESPN roster metadata",e);
  }
  drawRoster();
 }
