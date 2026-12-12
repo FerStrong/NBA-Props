@@ -1,0 +1,17 @@
+name: Runner allocation probe
+
+on:
+  push:
+    branches:
+      - feature/full-league-dashboard-2026-12-12
+    paths:
+      - .github/workflows/runner-probe.yml
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm hosted runner starts
+        run: echo "Hosted runner successfully started."
