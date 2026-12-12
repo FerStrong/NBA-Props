@@ -111,7 +111,7 @@ while True:
     for entry in athletes:
         athlete = entry.get("athlete") or {}
         pid = str(athlete.get("id") or "")
-        ppg = find_points_per_game(entry.get("categories") or entry)
+        ppg = find_points_per_game(entry.get("statistics") or entry.get("categories") or entry)
         if pid and ppg is not None:
             ppg_values[pid] = ppg
 
