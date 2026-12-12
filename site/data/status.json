@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T20:24:23+00:00",
+ "updated": "2026-12-12T20:42:01+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -42,7 +42,73 @@
   "payton-pritchard": {
    "games": 24,
    "last_game": "Tue 12/8"
+  },
+  "bam-adebayo": {
+   "games": 23,
+   "last_game": "Thu 12/10"
+  },
+  "giannis-antetokounmpo": {
+   "games": 21,
+   "last_game": "Thu 12/10"
+  },
+  "ryan-conwell": {
+   "games": 21,
+   "last_game": "Thu 12/10"
+  },
+  "tre-donaldson": {
+   "games": 3,
+   "last_game": "Wed 11/18"
+  },
+  "simone-fontecchio": {
+   "games": 13,
+   "last_game": "Thu 12/10"
+  },
+  "myron-gardner": {
+   "games": 17,
+   "last_game": "Thu 12/10"
+  },
+  "vladislav-goldin": {
+   "games": 9,
+   "last_game": "Sun 4/12"
+  },
+  "tim-hardaway-jr": {
+   "games": 13,
+   "last_game": "Sun 11/29"
+  },
+  "keshad-johnson": {
+   "games": 3,
+   "last_game": "Thu 12/10"
+  },
+  "nikola-jovic": {
+   "games": 14,
+   "last_game": "Thu 12/10"
+  },
+  "pelle-larsson": {
+   "games": 20,
+   "last_game": "Thu 12/10"
+  },
+  "davion-mitchell": {
+   "games": 23,
+   "last_game": "Thu 12/10"
+  },
+  "nick-richards": {
+   "games": 9,
+   "last_game": "Thu 12/10"
+  },
+  "klay-thompson": {
+   "games": 22,
+   "last_game": "Thu 12/10"
+  },
+  "dru-smith": {
+   "games": 9,
+   "last_game": "Thu 12/10"
+  },
+  "andrew-wiggins": {
+   "games": 23,
+   "last_game": "Thu 12/10"
   }
  },
- "errors": []
+ "errors": [
+  "Bobby Portis Jr.: No player named 'Bobby Portis Jr.' was found on an NBA roster. Add their ESPN id to config.json."
+ ]
 }
