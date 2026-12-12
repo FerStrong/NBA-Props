@@ -1,3 +1,4 @@
+
 {
   "source": "espn",
   "season": null,
@@ -11,6 +12,24 @@
     {"name": "Jayson Tatum", "id": 4065648},
     {"name": "Paul George", "id": 4251},
     {"name": "Derrick White", "id": 3078576},
-    {"name": "Payton Pritchard", "id": 4066354}
+    {"name": "Payton Pritchard", "id": 4066354},
+
+    {"name": "Bam Adebayo"},
+    {"name": "Giannis Antetokounmpo"},
+    {"name": "Ryan Conwell"},
+    {"name": "Tre Donaldson"},
+    {"name": "Simone Fontecchio"},
+    {"name": "Myron Gardner"},
+    {"name": "Vladislav Goldin"},
+    {"name": "Tim Hardaway Jr."},
+    {"name": "Keshad Johnson"},
+    {"name": "Nikola Jovic"},
+    {"name": "Pelle Larsson"},
+    {"name": "Davion Mitchell"},
+    {"name": "Nick Richards"},
+    {"name": "Klay Thompson"},
+    {"name": "Dru Smith"},
+    {"name": "Andrew Wiggins"},
+    {"name": "Bobby Portis Jr."}
   ]
 }
