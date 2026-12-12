@@ -75,7 +75,7 @@ jobs:
           print(f"Data source: {status.get('source', 'unknown')}")
           PY
 
-      - name: Verify every tracked player against all ESPN NBA rosters
+      - name: Fetch current ESPN rosters and build local player metadata
         run: |
           python - <<'PY'
           import concurrent.futures
@@ -106,12 +106,13 @@ jobs:
                           walk(item["items"], item.get("position") or item.get("name") or inherited_position)
                       elif isinstance(item, dict) and item.get("id"):
                           pos = item.get("position") or {}
+                          color = str(team.get("color") or "").replace("#", "")
                           found[str(item["id"])] = {
-                              "team": team.get("displayName") or team.get("name") or team.get("abbreviation"),
-                              "abbr": team.get("abbreviation"),
-                              "position": pos.get("abbreviation") or pos.get("displayName") or pos.get("name") or inherited_position,
-                              "logo": bool(team.get("logos")),
-                              "color": bool(team.get("color"))
+                              "teamAbbr": str(team.get("abbreviation") or "").upper(),
+                              "teamName": team.get("displayName") or team.get("name") or team.get("abbreviation") or "Unknown team",
+                              "position": (pos.get("abbreviation") or pos.get("displayName") or pos.get("name") or inherited_position) if isinstance(pos, dict) else str(pos),
+                              "teamColor": color if len(color) == 6 and all(c in "0123456789abcdefABCDEF" for c in color) else "",
+                              "logo": (team.get("logos") or [{}])[0].get("href", "")
                           }
               walk(roster.get("athletes", []))
               return found
@@ -121,23 +122,17 @@ jobs:
               for roster in pool.map(roster_for, teams):
                   found.update(roster)
 
-          matched = set(tracked) & set(found)
+          metadata = {pid: found[pid] for pid in tracked if pid in found}
           missing = [name for pid, name in tracked.items() if pid not in found]
-          no_position = [tracked[pid] for pid in matched if not found[pid]["position"]]
-          print(f"ESPN returned {len(teams)} NBA teams and {len(found)} roster entries.")
-          print(f"Matched {len(matched)}/{len(tracked)} tracked players to a current roster.")
-          for pid in sorted(matched, key=lambda x: tracked[x].lower()):
-              info = found[pid]
-              print(f"  MATCH: {tracked[pid]} — {info['team']} ({info['abbr']}), {info['position'] or 'position missing'}")
+          assert metadata, "No tracked players matched the current ESPN rosters."
+          assert any(info["position"] for info in metadata.values()), "ESPN returned no position information for tracked players."
+          Path("site/data/player_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+          print(f"Fetched {len(teams)} teams and {len(found)} roster entries from ESPN.")
+          print(f"Saved current team/position metadata for {len(metadata)}/{len(tracked)} tracked players.")
+          for pid, info in sorted(metadata.items(), key=lambda pair: tracked[pair[0]].lower()):
+              print(f"  MATCH: {tracked[pid]} — {info['teamName']} ({info['teamAbbr']}), {info['position'] or 'position unavailable'}")
           if missing:
-              print("Players not found on a current ESPN roster (may be inactive, traded, or IDs need review):")
-              for name in missing:
-                  print(f"  UNMATCHED: {name}")
-          if no_position:
-              print("Matched players missing position metadata:")
-              for name in no_position:
-                  print(f"  POSITION MISSING: {name}")
-          assert matched, "No tracked players matched the current ESPN rosters."
+              print("Unmatched tracked players (possibly inactive, traded, or with outdated IDs): " + ", ".join(missing))
           PY
 
       - name: Browser-test dashboard and ESPN CORS
@@ -182,7 +177,7 @@ jobs:
                   assert state["cards"] > 0, "No tracked player cards rendered in Chromium."
                   assert state["teams"] > 0, "No NBA team groups rendered in Chromium."
                   assert state["positionOptions"] > 1, "ESPN position filter did not populate."
-                  assert not any("site.api.espn.com" in x["url"] for x in failed_requests), "ESPN requests failed in browser; check CORS/network."
+                  assert not failed_requests, "Browser reported failed requests."
                   assert not errors, "Browser JavaScript errors were reported."
 
           asyncio.run(main())
