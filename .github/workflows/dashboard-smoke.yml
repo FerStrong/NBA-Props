@@ -153,8 +153,20 @@ jobs:
                   await page.locator("#dailyTable input[data-prediction]").fill("1")
                   await page.locator("#dailyTable input[data-prediction]").dispatch_event("change")
                   await page.wait_for_selector("#dailyTable .report-tag.hit")
+                  await page.evaluate("""async () => {
+                      const data = await fetch("data/players.json").then(r => r.json());
+                      const player = data.find(p => p.name === "Stephen Curry");
+                      const latest = player.G[0], baseline = player.G[1];
+                      const opponent = latest.o.replace(/^(vs\\.?|@)\\s*/i, "").trim().toUpperCase();
+                      const saved = JSON.parse(localStorage.getItem("nbaPropsDailyPredictionsV1") || "[]");
+                      saved.push({id:"auto-grade-test",player:player.name,playerId:player.id,stat:"PTS",line:0.5,side:"Over",projection:15,probability:0.8,confidence:"High",opponent,createdAt:Date.now(),date:new Date().toLocaleDateString("en-CA"),lastGameKey:[baseline.d,baseline.o,baseline.r].join("|"),status:"pending",actual:null});
+                      localStorage.setItem("nbaPropsDailyPredictionsV1", JSON.stringify(saved));
+                  }""")
                   await page.reload(wait_until="domcontentloaded")
-                  await page.wait_for_selector("#dailyTable .report-tag.hit", timeout=15000)
+                  await page.wait_for_function("document.querySelectorAll('#dailyTable .report-tag.hit').length === 2", timeout=15000)
+                  assert await page.locator("#dailyConfidence").inner_text(), "Confidence report did not render."
+                  assert await page.locator("#dailyPlayers").inner_text(), "Player accuracy report did not render."
+                  assert await page.locator("#dailyHighlights").inner_text(), "Prediction highlights did not render."
                   await browser.close()
               assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
               print(f"Passed browser interaction checks across {total} NBA teams.")
