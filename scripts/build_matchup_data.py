@@ -67,7 +67,7 @@ def parse_summary(summary):
         code = team_code(team.get("abbreviation") or team.get("shortDisplayName"))
         if not code:
             continue
-        row = {"players": 0, **{key: 0 for key in METRICS}}
+        row = {"players": 0, "tpa_players": 0, **{key: 0 for key in METRICS}}
         for stat_group in team_group.get("statistics") or []:
             names = stat_group.get("names") or []
             for athlete in stat_group.get("athletes") or []:
@@ -83,9 +83,11 @@ def parse_summary(summary):
                 if made is not None:
                     row["TPM"] += made
                     row["TPA"] += attempted
+                    row["tpa_players"] += 1
                 else:
                     # Some ESPN responses expose makes separately without attempts.
                     row["TPM"] += number(stats.get("3PM"))
+        row["tpa_available"] = row["players"] > 0 and row["tpa_players"] == row["players"]
         if row["players"]:
             totals[code] = row
     return totals
@@ -152,7 +154,7 @@ def build(players, boxscores=None):
     for event_id, entry in boxscores.items():
         teams = (entry or {}).get("teams") or {}
         codes = list(teams)
-        if len(codes) < 2:
+        if len(codes) < 2 or any(int(teams[code].get("players") or 0) < 6 for code in codes):
             continue
         full_event_ids.add(str(event_id))
         for defending_team in codes:
@@ -162,11 +164,12 @@ def build(players, boxscores=None):
                 allowed = teams[opponent]
                 game_rows[team_code(defending_team)].append({
                     "players": int(allowed.get("players") or 0),
+                    "tpa_available": bool(allowed.get("tpa_available", "TPA" in allowed)),
                     **{key: number(allowed.get(key)) for key in METRICS},
                 })
 
     # Fallback rows are used only when a full ESPN summary is not cached.
-    fallback = defaultdict(lambda: {"players": 0, **{key: 0 for key in METRICS}})
+    fallback = defaultdict(lambda: {"players": 0, "tpa_players": 0, **{key: 0 for key in METRICS}})
     for player in players:
         for game in player.get("G", []):
             event_id = str(game.get("eid") or game.get("eventId") or "")
@@ -183,7 +186,10 @@ def build(players, boxscores=None):
                 value = game.get(metric)
                 if isinstance(value, (int, float)):
                     row[metric] += value
+            if isinstance(game.get("TPA"), (int, float)):
+                row["tpa_players"] += 1
     for (_, opponent), row in fallback.items():
+        row["tpa_available"] = row["players"] > 0 and row["tpa_players"] == row["players"]
         if row["players"] >= 6:
             game_rows[opponent].append(row)
 
@@ -197,12 +203,17 @@ def build(players, boxscores=None):
             "coverage_players_per_game": round(sum(r["players"] for r in rows) / len(rows), 1),
         }
         for metric in METRICS:
-            item[metric] = round(sum(r[metric] for r in rows) / len(rows), 2)
+            if metric == "TPA":
+                available = [r for r in rows if r.get("tpa_available")]
+                item[metric] = round(sum(r[metric] for r in available) / len(available), 2) if len(available) == len(rows) and available else None
+            else:
+                item[metric] = round(sum(r[metric] for r in rows) / len(rows), 2)
         teams[team] = item
 
     league = {}
     for metric in METRICS:
-        values = [item[metric] for item in teams.values() if item["games"]]
+        values = [item[metric] for item in teams.values()
+                  if item["games"] and isinstance(item.get(metric), (int, float))]
         league[metric] = round(sum(values) / len(values), 2) if values else None
 
     return {
@@ -212,8 +223,8 @@ def build(players, boxscores=None):
         "league_average": league,
         "boxscore_games": len(full_event_ids),
         "player_log_fallback_games": sum(1 for row in fallback.values() if row["players"] >= 6),
-        "three_point_attempts_available": bool(teams) and any(
-            item["TPA"] > 0 for item in teams.values()),
+        "three_point_attempts_available": any(
+            isinstance(item.get("TPA"), (int, float)) for item in teams.values()),
     }
 
 
