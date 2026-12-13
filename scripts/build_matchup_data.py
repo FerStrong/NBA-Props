@@ -142,6 +142,9 @@ def sync_boxscore_cache(players, cache_path=CACHE):
             save_cache()
     if missing and not cache_path.exists():
         save_cache()
+    # Drop prior-season events so the persistent cache stays scoped to this season.
+    cache = {event_id: cache[event_id] for event_id in event_ids if event_id in cache}
+    save_cache()
     return cache, failed
 
 
