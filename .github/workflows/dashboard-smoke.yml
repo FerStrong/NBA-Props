@@ -99,6 +99,7 @@ jobs:
                   await page.locator("#rosterSearch").fill("")
                   await page.wait_for_timeout(250)
                   await page.locator("#rosterGrid .roster-team").first.locator("summary").click()
+                  await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsOpenTeams') || '[]').length > 0")
                   await page.reload(wait_until="domcontentloaded")
                   await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
                   assert await page.locator("#rosterGrid .roster-team[open]").count() >= 1, "Expanded team state did not persist after reload."
