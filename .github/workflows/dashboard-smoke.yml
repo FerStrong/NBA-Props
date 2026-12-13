@@ -96,8 +96,7 @@ jobs:
                   assert 0 < logged_cards < 529, f"Saved-game-log filter returned unexpected count: {logged_cards}."
                   await page.locator("#rosterHasLogs").uncheck()
                   await page.locator("#teamPicker summary").click()
-                      await page.locator("#teamSearch").fill("Lakers")
-                  await page.wait_for_timeout(50)
+                  await page.locator("#teamSearch").fill("Lakers")
                   visible_teams = page.locator("#rosterTeams label:visible")
                   assert await visible_teams.count() == 1, "Team search did not narrow to the Lakers."
                   assert "Los Angeles Lakers" in await visible_teams.first.inner_text(), "Team search returned the wrong team."
