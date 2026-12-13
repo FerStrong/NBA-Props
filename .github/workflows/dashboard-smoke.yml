@@ -55,6 +55,8 @@ jobs:
           assert 'class="roster-team"' in html and '<details class="roster-team"' in html, "Collapsible team groups are missing."
           assert 'id="expandTeams"' in html and 'id="collapseTeams"' in html, "Expand/collapse controls are missing."
           assert 'id="rosterSearch"' in html and 'id="rosterPosition"' in html, "Roster search or position filter is missing."
+          assert 'id="teamSearch"' in html and 'id="selectVisibleTeams"' in html, "Searchable multi-team picker is missing."
+          assert "game-chart" in html and "chart-legend" in html and "chartLineGlow" in html, "Redesigned game chart is missing."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
@@ -93,6 +95,25 @@ jobs:
                   logged_cards = await page.locator("#rosterGrid .player-card").count()
                   assert 0 < logged_cards < 529, f"Saved-game-log filter returned unexpected count: {logged_cards}."
                   await page.locator("#rosterHasLogs").uncheck()
+                  await page.locator("#teamPicker summary").click()
+                  await page.locator("#teamSearch").fill("Lakers")
+                  visible_teams = page.locator("#rosterTeams label:visible")
+                  assert await visible_teams.count() == 1, "Team search did not narrow to the Lakers."
+                  assert "Los Angeles Lakers" in await visible_teams.first.inner_text(), "Team search returned the wrong team."
+                  await page.locator("#teamSearch").fill("LAL")
+                  assert await page.locator("#rosterTeams label:visible").count() == 1, "Team search did not match the Lakers abbreviation."
+                  await page.locator("#teamSearch").fill("Lakers")
+                  await visible_teams.locator("input").check()
+                  assert await page.locator("#rosterGrid .roster-team").count() == 1, "Selecting a searched team did not filter the directory."
+                  assert "Lakers" in await page.locator("#rosterGrid .roster-team").first.inner_text(), "Filtered team section is incorrect."
+                  await page.locator("#clearTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team").count() >= 25, "Clear selection did not restore all teams."
+                  await page.locator("#teamSearch").fill("Boston")
+                  await page.locator("#selectVisibleTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team").count() == 1, "Select visible did not select the searched team."
+                  await page.locator("#clearTeams").click()
+                  await page.locator("#teamSearch").fill("")
+                  await page.locator("#teamPicker summary").click()
                   await page.locator("#rosterSearch").fill("Stephen Curry")
                   assert await page.locator("#rosterGrid .player-card").count() == 1, "Player search stopped working."
                   await page.locator("#rosterSearch").fill("")
