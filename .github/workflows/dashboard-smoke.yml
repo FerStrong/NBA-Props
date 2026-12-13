@@ -135,7 +135,7 @@ jobs:
                   assert await page.locator("#rosterGrid .roster-team[open]").count() >= 1, "Expanded team state did not persist after reload."
                   await page.locator("#rosterSearch").fill("Stephen Curry")
                   await page.wait_for_function("document.querySelectorAll('#rosterGrid .player-card').length === 1", timeout=10000)
-                  await page.locator("#rosterGrid .roster-team summary").click()
+                  await page.locator("#rosterGrid .roster-team").first.evaluate("(el) => { el.open = true; }")
                   await page.locator("#rosterGrid [data-roster-player]").click()
                   await page.locator("#st").select_option("3PM")
                   await page.locator("#op").fill("BOS")
