@@ -33,12 +33,12 @@ def team_code(value):
 
 
 def opponent_code(value):
-    match = re.search(r"(?:VS\\.?|@)\\s*([A-Z]{2,4})", str(value or "").upper())
+    match = re.search(r"(?:VS\.?|@)\s*([A-Z]{2,4})", str(value or "").upper())
     return team_code(match.group(1)) if match else None
 
 
 def number(value):
-    match = re.search(r"-?\\d+(?:\\.\\d+)?", str(value or ""))
+    match = re.search(r"-?\d+(?:\.\d+)?", str(value or ""))
     return float(match.group()) if match else 0.0
 
 
@@ -54,7 +54,7 @@ def minutes(value):
 
 
 def made_attempted(value):
-    match = re.search(r"(\\d+)\\s*[-/]\\s*(\\d+)", str(value or ""))
+    match = re.search(r"(\d+)\s*[-/]\s*(\d+)", str(value or ""))
     return (int(match.group(1)), int(match.group(2))) if match else (None, None)
 
 
@@ -135,7 +135,7 @@ def sync_boxscore_cache(players, cache_path=CACHE):
             failed.append(f"{event_id}: {exc}")
             print(f"Boxscore {event_id} unavailable: {exc}")
     if missing:
-        cache_path.write_text(json.dumps(cache, separators=(",", ":")) + "\\n", encoding="utf-8")
+        cache_path.write_text(json.dumps(cache, separators=(",", ":")) + "\n", encoding="utf-8")
     return cache, failed
 
 
@@ -169,7 +169,7 @@ def build(players, boxscores=None):
             if event_id and event_id in full_event_ids:
                 continue
             opponent = opponent_code(game.get("o"))
-            date_match = re.search(r"\\d{1,2}/\\d{1,2}", str(game.get("d", "")))
+            date_match = re.search(r"\d{1,2}/\d{1,2}", str(game.get("d", "")))
             if not opponent or not date_match or not number(game.get("min")):
                 continue
             key = (event_id or date_match.group(0), opponent)
@@ -219,7 +219,7 @@ def main():
     output = build(players, cache)
     output["boxscore_fetch_errors"] = len(failures)
     (DATA / "opponent_defense.json").write_text(
-        json.dumps(output, separators=(",", ":")) + "\\n", encoding="utf-8")
+        json.dumps(output, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote opponent defense for {len(output['teams'])} teams; "
           f"{output['boxscore_games']} full boxscores, "
           f"{output['player_log_fallback_games']} fallback games, "
