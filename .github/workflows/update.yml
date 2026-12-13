@@ -61,7 +61,11 @@ jobs:
           git add .
           if ! git diff --cached --quiet; then
             git commit -m "Update NBA player statistics"
-            git push
+            # The workflow may have started before a website or code PR was merged.
+            # Rebase the generated data commit onto the latest main before pushing.
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
           fi
 
       - name: Configure Pages
