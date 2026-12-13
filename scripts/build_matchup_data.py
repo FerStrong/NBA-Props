@@ -121,6 +121,8 @@ def sync_boxscore_cache(players, cache_path=CACHE):
                         if game.get("eid") or game.get("eventId")})
     missing = [event_id for event_id in event_ids if event_id not in cache]
     failed = []
+    def save_cache():
+        cache_path.write_text(json.dumps(cache, separators=(",", ":")) + "\n", encoding="utf-8")
     for index, event_id in enumerate(missing, 1):
         try:
             teams = parse_summary(fetch_summary(event_id))
@@ -134,8 +136,10 @@ def sync_boxscore_cache(players, cache_path=CACHE):
         except Exception as exc:
             failed.append(f"{event_id}: {exc}")
             print(f"Boxscore {event_id} unavailable: {exc}")
-    if missing:
-        cache_path.write_text(json.dumps(cache, separators=(",", ":")) + "\n", encoding="utf-8")
+        if index % 20 == 0 or index == len(missing):
+            save_cache()
+    if missing and not cache_path.exists():
+        save_cache()
     return cache, failed
 
 
