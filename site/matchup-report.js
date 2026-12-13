@@ -35,9 +35,13 @@
     const ranked=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>sumMetrics(b[1],keys)-sumMetrics(a[1],keys));
     let rank=ranked.findIndex(([k])=>k===code)+1, total=ranked.length, threes=null;
     if(stat==="3PM" && Number.isFinite(item.TPA) && defense.league_average.TPA) {
-      const attemptsRank=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>b[1].TPA-a[1].TPA).findIndex(([k])=>k===code)+1;
-      threes={attempts:item.TPA,attemptsLeague:defense.league_average.TPA,attemptsRank:attemptsRank,makes:item.TPM,makesRank:rank};
-      rank=Math.round((rank+attemptsRank)/2);
+      const attemptsRanked=Object.entries(defense.teams).filter(([,v])=>v.games && Number.isFinite(v.TPA)).sort((a,b)=>b[1].TPA-a[1].TPA);
+      const attemptsRank=attemptsRanked.findIndex(([k])=>k===code)+1, attemptsTotal=attemptsRanked.length;
+      threes={attempts:item.TPA,attemptsLeague:defense.league_average.TPA,attemptsRank:attemptsRank,attemptsTotal:attemptsTotal,makes:item.TPM,makesRank:rank};
+      if(attemptsRank && attemptsTotal) {
+        const blendedPercentile=((rank-.5)/total+(attemptsRank-.5)/attemptsTotal)/2;
+        rank=Math.max(1,Math.min(total,Math.round(blendedPercentile*total+.5)));
+      }
     }
     const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
     return {team:code,allowed:allowed,league:league,rank:rank,total:total,label:label,games:item.games,coverage:item.coverage_players_per_game,threes:threes};
@@ -70,7 +74,7 @@
       html+='<div class="matchup-stat"><small>Opponent allowed</small><strong>'+m.allowed.toFixed(1)+' '+esc(stat)+'/game</strong></div>';
       html+='<div class="matchup-stat"><small>League average</small><strong>'+m.league.toFixed(1)+'</strong></div>';
       html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
-      html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' logged players per game</small></div>';
+      html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' players with minutes per game</small></div>';
       if(m.threes) {
         html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+' of '+m.total+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
         html+='<div class="matchup-stat"><small>3-point makes allowed</small><strong>'+m.threes.makes.toFixed(1)+'/game · #'+m.threes.makesRank+' of '+m.total+'</strong></div>';
