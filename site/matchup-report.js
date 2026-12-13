@@ -76,7 +76,7 @@
       html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
       html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' players with minutes per game</small></div>';
       if(m.threes) {
-        html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+' of '+m.total+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
+        html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+' of '+m.threes.attemptsTotal+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
         html+='<div class="matchup-stat"><small>3-point makes allowed</small><strong>'+m.threes.makes.toFixed(1)+'/game · #'+m.threes.makesRank+' of '+m.total+'</strong></div>';
       } else if(stat==="3PM") {
         html+='<p class="note">3-point attempt data is not available in this sample yet; the current matchup rating uses 3-point makes allowed.</p>';
