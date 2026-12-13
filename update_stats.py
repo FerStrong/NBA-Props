@@ -189,7 +189,7 @@ def espn_games(pid):
                 opp = (meta.get("opponent") or {}).get("abbreviation", "?")
                 res = f"{meta.get('gameResult', '')} {meta.get('score', '')}".strip()
                 three = str(s[ix["3PT"]]).strip()
-                three_match = re.match(r"^(\\d+)\\s*[-/]\\s*(\\d+)", three)
+                three_match = re.match(r"^(\d+)\s*[-/]\s*(\d+)", three)
                 tpm = int(three_match.group(1)) if three_match else (int(float(three)) if three.replace(".", "", 1).isdigit() else 0)
                 tpa = int(three_match.group(2)) if three_match else None
                 out[ev["eventId"]] = ((day.isoformat(), str(ev["eventId"])), {
