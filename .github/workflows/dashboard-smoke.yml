@@ -105,6 +105,16 @@ jobs:
                   assert await page.locator("#rosterGrid .roster-team[open]").count() == 0, "Collapse all did not close every team."
                   await page.locator("#rosterHasLogs").check()
                   logged_cards = await page.locator("#rosterGrid .player-card").count()
+                  expected_logged_cards = await page.evaluate("""async () => {
+                      const [players, roster] = await Promise.all([
+                          fetch("data/players.json").then(r => r.json()),
+                          fetch("data/league_players.json").then(r => r.json())
+                      ]);
+                      const ids = new Set(players.filter(p => Array.isArray(p.G) && p.G.length > 0)
+                          .map(p => String(p.espn_id || p.id)));
+                      return roster.filter(p => ids.has(String(p.espn_id || p.id))).length;
+                  }""")
+                  assert logged_cards == expected_logged_cards, f"Saved-game-log filter returned {logged_cards} cards, expected {expected_logged_cards} players with actual game logs."
                   assert 0 < logged_cards < 529, f"Saved-game-log filter returned unexpected count: {logged_cards}."
                   await page.locator("#rosterHasLogs").uncheck()
                   await page.locator("#teamPicker summary").click()
