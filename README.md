@@ -34,5 +34,11 @@ Claude to refresh your players.
 BALLDONTLIE is an official data service (about $9.99/month for game stats). To use it, set `"source": "balldontlie"` in
 `config.json` and add your key as a repo secret named `BALLDONTLIE_API_KEY`. Never put a key in a file.
 
-Not included yet: injuries, opponent defense and the prediction tracker.
+## Matchup advantage and daily report
+
+- The daily updater builds opponent allowed-per-game averages from saved player box scores. The analyzer compares the selected prop category with the opponent and league averages; 3-point analysis includes both 3PA and 3PM allowed. Matchup ranks include sample coverage and should be treated as context, not certainty.
+- Save a projection before the game to add it to the daily performance report. Once the player's next game appears in the refreshed logs, the report grades it as a hit, miss, push, or void. You can also enter an actual result manually.
+- Saved predictions currently live in this browser's local storage, so they persist on the same browser/device but do not sync to other devices or browsers.
+
+The free ESPN source remains unofficial and may change; matchup data is an estimate from tracked players' box scores, not an official team-defense feed.
 Test locally: `python update_stats.py`, then `python -m http.server -d site` and open the page.
