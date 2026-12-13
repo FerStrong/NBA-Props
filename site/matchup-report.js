@@ -136,6 +136,20 @@
       const g=rows.filter(p=>p.stat===stat && (p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
       return reportMetric(stat,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
     }).join(""):'<p class="report-empty">Save predictions to build accuracy by stat.</p>';
+    const confidenceLevels=["Low","Moderate","High"];
+    $("dailyConfidence").innerHTML=confidenceLevels.map(level=>{
+      const g=rows.filter(p=>p.confidence===level&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(level,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
+    }).join("");
+    const playerNames=[...new Set(rows.map(p=>p.player))];
+    $("dailyPlayers").innerHTML=playerNames.length?playerNames.map(name=>{
+      const g=rows.filter(p=>p.player===name&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(name,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+" hits / "+(g.length-h)+" misses":"Awaiting results");
+    }).sort((a,b)=>a.localeCompare(b)).join(""):'<p class="report-empty">Player accuracy appears after predictions are graded.</p>';
+    const confidentHits=rows.filter(p=>p.status==="hit").sort((a,b)=>b.probability-a.probability).slice(0,3);
+    const confidentMisses=rows.filter(p=>p.status==="miss").sort((a,b)=>b.probability-a.probability).slice(0,3);
+    const highlight=(p)=>'<div class="report-day"><strong>'+esc(p.player)+' · '+esc(p.side+' '+p.line+' '+p.stat)+'</strong><p class="note">Projection '+Number(p.projection).toFixed(1)+' · '+Math.round(p.probability*100)+'% model probability · '+esc(p.status.toUpperCase())+'</p></div>';
+    $("dailyHighlights").innerHTML=confidentHits.length||confidentMisses.length?'<div class="matchup-detail"><div><strong>Highest-confidence hits</strong>'+ (confidentHits.map(highlight).join("")||'<p class="note">No graded hits yet.</p>')+'</div><div><strong>Highest-confidence misses</strong>'+ (confidentMisses.map(highlight).join("")||'<p class="note">No graded misses yet.</p>')+'</div></div>':'<p class="report-empty">Highlights appear once predictions are graded.</p>';
     const dates={}; rows.forEach(p=>(dates[p.date]||(dates[p.date]=[])).push(p));
     const keys=Object.keys(dates).sort((a,b)=>new Date(b)-new Date(a));
     $("dailyDays").innerHTML=keys.length?keys.map(day=>{
