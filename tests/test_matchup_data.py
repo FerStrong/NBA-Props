@@ -27,6 +27,17 @@ class MatchupDataTests(unittest.TestCase):
                    for _ in range(5)]
         self.assertNotIn("BOS", build(players)["teams"])
 
+    def test_missing_attempts_are_not_treated_as_zero(self):
+        players = []
+        for index in range(6):
+            game = {"d": "Mon 12/1", "o": "@ BOS", "min": 20, "PTS": 10, "TPM": 1}
+            game["TPA"] = 3 if index < 5 else None
+            players.append({"G": [game]})
+        result = build(players)
+        self.assertIsNone(result["teams"]["BOS"]["TPA"])
+        self.assertIsNone(result["league_average"]["TPA"])
+        self.assertFalse(result["three_point_attempts_available"])
+
     def test_parse_full_espn_boxscore_includes_three_point_attempts(self):
         summary = {"boxscore": {"players": [
             {"team": {"abbreviation": "BOS"}, "statistics": [{
