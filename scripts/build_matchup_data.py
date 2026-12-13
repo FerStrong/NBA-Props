@@ -148,10 +148,19 @@ def sync_boxscore_cache(players, cache_path=CACHE):
 def build(players, boxscores=None):
     """Aggregate full boxscores, with tracked-player logs filling missing games."""
     boxscores = boxscores or {}
+    # The persistent cache may contain boxscores from older seasons. Only use
+    # events still present in the current-season player logs.
+    current_event_ids = {
+        str(game.get("eid") or game.get("eventId"))
+        for player in players for game in player.get("G", [])
+        if game.get("eid") or game.get("eventId")
+    }
     # One allowed-stat row per team per game. Cache entries are keyed by ESPN event id.
     game_rows = defaultdict(list)
     full_event_ids = set()
     for event_id, entry in boxscores.items():
+        if str(event_id) not in current_event_ids:
+            continue
         teams = (entry or {}).get("teams") or {}
         codes = list(teams)
         if len(codes) < 2 or any(int(teams[code].get("players") or 0) < 6 for code in codes):
