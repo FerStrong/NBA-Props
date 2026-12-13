@@ -69,7 +69,7 @@ button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:active{tr
 .m .big{font-family:Inter,system-ui,sans-serif;font-size:1.65rem;font-weight:800;letter-spacing:-.04em}
 .pk{gap:18px}table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;background:color-mix(in srgb,var(--bg) 72%,var(--sf))}tr:last-child td{border-bottom:0}
 .roster-tools{align-items:end;padding:14px;background:color-mix(in srgb,var(--bg) 68%,var(--sf));border:1px solid var(--ln);border-radius:14px}
-.roster-tools input,.roster-tools select{min-width:180px}.team-picker details{border:0;padding:0}.team-picker summary{font-weight:600}.team-options{border-radius:14px;border-color:var(--ln);background:var(--sf);box-shadow:var(--glow)}.team-options label{font-weight:500}
+.roster-tools input,.roster-tools select{min-width:180px}.roster-toggle{display:flex!important;align-items:center;gap:9px;min-height:40px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:color-mix(in srgb,var(--bg) 68%,var(--sf));white-space:nowrap}.roster-toggle input{min-width:0!important;accent-color:var(--ac);width:17px;height:17px}.team-picker details{border:0;padding:0}.team-picker summary{font-weight:600}.team-options{border-radius:14px;border-color:var(--ln);background:var(--sf);box-shadow:var(--glow)}.team-options label{font-weight:500}
 .roster-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .roster-team{padding:0;border-radius:15px;background:color-mix(in srgb,var(--sf) 92%,var(--bg));overflow:hidden;transition:border-color .15s,background .15s}
 .roster-team[open]{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln))}
@@ -102,6 +102,7 @@ button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:active{tr
 <div class="roster-tools">
 <label>Search players<input id="rosterSearch" type="search" placeholder="Search any NBA player"></label>
 <div class="team-picker"><span class="filter-label">NBA teams</span><details id="teamPicker"><summary id="teamPickerSummary">All 30 teams</summary><div id="rosterTeams" class="team-options"></div><div class="team-actions"><button type="button" id="clearTeams" class="quiet-button">Clear selection</button></div></details></div>
+<label class="roster-toggle"><input id="rosterHasLogs" type="checkbox"> Only players with saved game logs</label>
 <label>Position<select id="rosterPosition"><option value="">All positions</option></select></label>
 <label>Sort players<select id="rosterSort"><option value="ppg">Points per game</option><option value="name">Name</option><option value="team">Team</option></select></label>
 </div>
@@ -236,14 +237,14 @@ const OPEN_TEAMS=new Set((()=>{try{return JSON.parse(localStorage.getItem("nbaPr
 function saveOpenTeams(){try{localStorage.setItem("nbaPropsOpenTeams",JSON.stringify([...OPEN_TEAMS]))}catch{}}
 function metaFor(p){return PLAYER_META[String(p.espn_id||p.id)]||p||{}}
 function drawRoster(){
- const search=($("rosterSearch").value||"").trim().toLowerCase(),selectedTeams=[...document.querySelectorAll("#rosterTeams input:checked")].map(i=>i.value),posFilter=$("rosterPosition").value,sort=$("rosterSort").value;
- const available=LEAGUE_PLAYERS.filter(p=>{const m=metaFor(p);return (!search||p.name.toLowerCase().includes(search))&&(!selectedTeams.length||selectedTeams.includes(m.teamAbbr))&&(!posFilter||m.position===posFilter)});
+ const search=($("rosterSearch").value||"").trim().toLowerCase(),selectedTeams=[...document.querySelectorAll("#rosterTeams input:checked")].map(i=>i.value),posFilter=$("rosterPosition").value,sort=$("rosterSort").value,logsOnly=$("rosterHasLogs").checked,trackedIds=new Set(PL.map(p=>String(p.espn_id||"")));
+ const available=LEAGUE_PLAYERS.filter(p=>{const m=metaFor(p);return (!search||p.name.toLowerCase().includes(search))&&(!selectedTeams.length||selectedTeams.includes(m.teamAbbr))&&(!posFilter||m.position===posFilter)&&(!logsOnly||trackedIds.has(String(p.espn_id||p.id)))});
  const teams=[...new Set(LEAGUE_PLAYERS.map(p=>metaFor(p).teamAbbr).filter(Boolean))].sort(),positions=[...new Set(LEAGUE_PLAYERS.map(p=>metaFor(p).position).filter(Boolean))].sort();
  $("rosterTeams").innerHTML=teams.map(ab=>{const name=LEAGUE_PLAYERS.map(p=>metaFor(p)).find(m=>m.teamAbbr===ab)?.teamName||ab;return `<label><input type="checkbox" value="${esc(ab)}" ${selectedTeams.includes(ab)?"checked":""}> ${esc(name)}</label>`}).join("");
  $("teamPickerSummary").textContent=selectedTeams.length?selectedTeams.length+" team"+(selectedTeams.length===1?"":"s")+" selected":"All "+teams.length+" teams";
  const ps=$("rosterPosition"),pv=ps.value;ps.replaceChildren(new Option("All positions",""),...positions.map(pos=>new Option(pos,pos)));ps.value=pv;
  available.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="team"?(metaFor(a).teamName||"").localeCompare(metaFor(b).teamName||"")||((b.ppg??-1)-(a.ppg??-1)):(b.ppg??-1)-(a.ppg??-1));
- $("rosterCount").textContent=`Showing ${available.length} of ${LEAGUE_PLAYERS.length} NBA players · sorted by ${sort==="ppg"?"season PPG":sort}`;
+ $("rosterCount").textContent=`Showing ${available.length} of ${LEAGUE_PLAYERS.length} NBA players · ${PL.length} with saved game logs · sorted by ${sort==="ppg"?"season PPG":sort}`;
  if(!available.length){$("rosterGrid").innerHTML='<p class="roster-empty">No players match those filters.</p>';return}
  const grouped={};for(const p of available){const m=metaFor(p),key=m.teamAbbr||"UNASSIGNED";(grouped[key]??=[]).push(p)}
  $("rosterGrid").innerHTML=Object.keys(grouped).sort((a,b)=>sort==="ppg"?((grouped[b][0].ppg??-1)-(grouped[a][0].ppg??-1)):a.localeCompare(b)).map(ab=>{
@@ -268,7 +269,7 @@ async function loadPlayerMetadata(){
  try{const response=await fetch("data/league_players.json",{cache:"no-store"});if(!response.ok)throw new Error("The full NBA player directory is unavailable");LEAGUE_PLAYERS=await response.json();PLAYER_META=Object.fromEntries(LEAGUE_PLAYERS.map(p=>[String(p.espn_id||p.id),p]));}catch(e){console.warn("Could not load NBA directory",e)}
  drawRoster();
 }
-$("rosterSearch").addEventListener("input",drawRoster);$("rosterPosition").addEventListener("change",drawRoster);$("rosterSort").addEventListener("change",drawRoster);$("rosterTeams").addEventListener("change",drawRoster);
+$("rosterSearch").addEventListener("input",drawRoster);$("rosterPosition").addEventListener("change",drawRoster);$("rosterSort").addEventListener("change",drawRoster);$("rosterTeams").addEventListener("change",drawRoster);$("rosterHasLogs").addEventListener("change",drawRoster);
 $("clearTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterTeams input").forEach(i=>i.checked=false);drawRoster()});
 $("expandTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>{OPEN_TEAMS.add(el.dataset.team);el.open=true});saveOpenTeams()});
 $("collapseTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>el.open=false);OPEN_TEAMS.clear();saveOpenTeams()});
