@@ -77,6 +77,11 @@ class MatchupDataTests(unittest.TestCase):
         }}}
         players = [{"G": [{"eid": "event-1"}]}]
         result = build(players, boxscores)
+        self.assertEqual(result["teams"]["BOS"]["PTS"], 120)
+        self.assertEqual(result["teams"]["BOS"]["TPM"], 16)
+        self.assertEqual(result["teams"]["BOS"]["TPA"], 42)
+        self.assertTrue(result["three_point_attempts_available"])
+        self.assertEqual(result["boxscore_games"], 1)
 
     def test_cached_boxscores_from_other_seasons_are_ignored(self):
         def teams(bos_pts, ny_pts):
@@ -92,12 +97,6 @@ class MatchupDataTests(unittest.TestCase):
         result = build(players, boxscores)
         self.assertEqual(result["boxscore_games"], 1)
         self.assertEqual(result["teams"]["BOS"]["PTS"], 120)
-        self.assertEqual(result["teams"]["BOS"]["PTS"], 120)
-        self.assertEqual(result["teams"]["BOS"]["TPM"], 16)
-        self.assertEqual(result["teams"]["BOS"]["TPA"], 42)
-        self.assertTrue(result["three_point_attempts_available"])
-        self.assertEqual(result["boxscore_games"], 1)
-
 
 if __name__ == "__main__":
     unittest.main()
