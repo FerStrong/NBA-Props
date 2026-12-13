@@ -10,7 +10,7 @@
   let players = [];
   let predictions = [];
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const teamCode = (v) => { const c=String(v||"").replace(/^(vs\\.?|@)\\s*/i,"").trim().toUpperCase(); return ALIASES[c] || c; };
+  const teamCode = (v) => { const c=String(v||"").replace(/^(vs\.?|@)\s*/i,"").trim().toUpperCase(); return ALIASES[c] || c; };
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const gameKey = (g) => g ? [g.d,g.o,g.r].join("|") : "";
   const sumMetrics = (obj, keys) => keys.reduce((n,k)=>n+(Number(obj && obj[k])||0),0);
@@ -70,7 +70,7 @@
     catch(e) { const note=$("dailyReportNote"); if(note) note.textContent="Browser storage is unavailable; predictions cannot be saved."; }
   }
   function parseGameDate(label, reference) {
-    const m=String(label||"").match(/(\\d{1,2})\\/(\\d{1,2})/); if(!m) return null;
+    const m=String(label||"").match(/(\d{1,2})\/(\d{1,2})/); if(!m) return null;
     const ref=new Date(reference), month=Number(m[1]), day=Number(m[2]);
     let year=ref.getFullYear();
     if(month>=9 && ref.getMonth()<7) year--;
