@@ -150,7 +150,7 @@
     }).join("")||'<tr><td colspan="7">No predictions saved yet.</td></tr>';
     $("dailyTable").querySelectorAll("input[data-prediction]").forEach(input=>input.addEventListener("change",()=>{
       if(input.value==="")return;const p=predictions.find(x=>x.id===input.dataset.prediction);if(!p)return;
-      p.actual=Number(input.value);p.status=p.actual===Number(p.line)?"push":((p.actual>Number(p.line))===(p.side==="Over")?"hit":"miss");p.manual=true;p.gradedAt=Date.now();writeStore();renderReport();
+      p.actual=Number(input.value);p.status=p.actual===Number(p.line)?"push":((p.actual>Number(p.line))===(p.side==="Over")?"hit":"miss");p.manual=true;p.gradedAt=Date.now();writeStore();input.blur();renderReport();
     }));
     $("dailyReportNote").textContent="Saved in this browser · "+predictions.length+" total predictions · game logs refresh daily.";
   }
