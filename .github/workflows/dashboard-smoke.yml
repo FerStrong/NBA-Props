@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "site/index.html"
+      - "site/matchup-report.js"
+      - "update_stats.py"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/update.yml"
       - ".github/workflows/dashboard-smoke.yml"
 
 concurrency:
@@ -57,14 +62,19 @@ jobs:
           assert 'id="rosterSearch"' in html and 'id="rosterPosition"' in html, "Roster search or position filter is missing."
           assert 'id="teamSearch"' in html and 'id="selectVisibleTeams"' in html, "Searchable multi-team picker is missing."
           assert "game-chart" in html and "chart-legend" in html and 'stroke-dasharray="2 5"' in html and 'text-anchor="end"' in html and "var(--hit)" in html, "Dotted green target line or left-side line value is missing."
+          assert 'id="daily-report"' in html and 'src="matchup-report.js"' in html, "Daily report or matchup script is missing."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
+          node --check site/matchup-report.js
+      - name: Test matchup data aggregation
+        run: python -m unittest discover -s tests -v
 
       - name: Browser-test collapsible team directory
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+          cp tests/fixtures/opponent_defense.json site/data/opponent_defense.json
           python -m http.server 8000 --directory site >/tmp/nba-props-http.log 2>&1 &
           SERVER_PID=$!
           trap "kill $SERVER_PID" EXIT
@@ -123,6 +133,40 @@ jobs:
                   await page.reload(wait_until="domcontentloaded")
                   await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
                   assert await page.locator("#rosterGrid .roster-team[open]").count() >= 1, "Expanded team state did not persist after reload."
+                  await page.locator("#rosterSearch").fill("Stephen Curry")
+                  await page.wait_for_function("document.querySelectorAll('#rosterGrid .player-card').length === 1", timeout=10000)
+                  await page.locator("#rosterGrid .roster-team").first.evaluate("(el) => { el.open = true; }")
+                  await page.locator("#rosterGrid [data-roster-player]").click()
+                  await page.locator("#st").select_option("3PM")
+                  await page.locator("#op").fill("BOS")
+                  await page.locator("#go").click()
+                  await page.wait_for_selector("#matchup-insight")
+                  assert "Very favorable" in await page.locator("#matchup-insight").inner_text(), "Opponent rank was not shown."
+                  assert "3-point attempts allowed" in await page.locator("#matchup-insight").inner_text(), "3PA/3PM matchup context is missing."
+                  await page.locator("#st").select_option("PTS")
+                  await page.locator("#ln").fill("0.5")
+                  await page.locator("#sd").select_option("Over")
+                  await page.locator("#go").click()
+                  await page.wait_for_function("document.querySelector('#out #sv') && !document.querySelector('#out #sv').hidden")
+                  await page.locator("#out #sv").click()
+                  await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsDailyPredictionsV1') || '[]').length === 1")
+                  await page.locator("#dailyTable input[data-prediction]").fill("1")
+                  await page.locator("#dailyTable input[data-prediction]").dispatch_event("change")
+                  await page.wait_for_selector("#dailyTable .report-tag.hit")
+                  await page.evaluate("""async () => {
+                      const data = await fetch("data/players.json").then(r => r.json());
+                      const player = data.find(p => p.name === "Stephen Curry");
+                      const latest = player.G[0], baseline = player.G[1];
+                      const opponent = latest.o.replace(/^(vs\\.?|@)\\s*/i, "").trim().toUpperCase();
+                      const saved = JSON.parse(localStorage.getItem("nbaPropsDailyPredictionsV1") || "[]");
+                      saved.push({id:"auto-grade-test",player:player.name,playerId:player.id,stat:"PTS",line:0.5,side:"Over",projection:15,probability:0.8,confidence:"High",opponent,createdAt:Date.now(),date:new Date().toLocaleDateString("en-CA"),lastGameKey:[baseline.d,baseline.o,baseline.r].join("|"),status:"pending",actual:null});
+                      localStorage.setItem("nbaPropsDailyPredictionsV1", JSON.stringify(saved));
+                  }""")
+                  await page.reload(wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#dailyTable .report-tag.hit').length === 2", timeout=15000)
+                  assert await page.locator("#dailyConfidence").inner_text(), "Confidence report did not render."
+                  assert await page.locator("#dailyPlayers").inner_text(), "Player accuracy report did not render."
+                  assert await page.locator("#dailyHighlights").inner_text(), "Prediction highlights did not render."
                   await browser.close()
               assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
               print(f"Passed browser interaction checks across {total} NBA teams.")

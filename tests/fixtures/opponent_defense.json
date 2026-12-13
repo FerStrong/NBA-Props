@@ -1,0 +1,38 @@
+{
+  "teams": {
+    "BOS": {
+      "games": 10,
+      "coverage_players_per_game": 11,
+      "PTS": 125,
+      "REB": 48,
+      "AST": 30,
+      "TPM": 18,
+      "TPA": 44,
+      "STL": 7,
+      "BLK": 5,
+      "TO": 15
+    },
+    "NY": {
+      "games": 10,
+      "coverage_players_per_game": 10,
+      "PTS": 110,
+      "REB": 42,
+      "AST": 24,
+      "TPM": 10,
+      "TPA": 28,
+      "STL": 6,
+      "BLK": 4,
+      "TO": 12
+    }
+  },
+  "league_average": {
+    "PTS": 112,
+    "REB": 44,
+    "AST": 26,
+    "TPM": 12,
+    "TPA": 34,
+    "STL": 7,
+    "BLK": 5,
+    "TO": 13
+  }
+}

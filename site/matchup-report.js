@@ -1,0 +1,202 @@
+/* Matchup Advantage + local daily prediction report for Prop Lab. */
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const STORE = "nbaPropsDailyPredictionsV1";
+  const ALIASES = { UTA:"UTAH", NYK:"NY", GSW:"GS", SAS:"SA", NOP:"NO", WAS:"WSH", PHO:"PHX", BRK:"BKN", CHO:"CHA" };
+  const METRICS = { PTS:["PTS"], REB:["REB"], AST:["AST"], "3PM":["TPM"], STL:["STL"], BLK:["BLK"], TO:["TO"], PRA:["PTS","REB","AST"], PR:["PTS","REB"], PA:["PTS","AST"], RA:["REB","AST"] };
+  const STAT_VALUE = { PTS:g=>g.PTS, REB:g=>g.REB, AST:g=>g.AST, "3PM":g=>g.TPM, STL:g=>g.STL, BLK:g=>g.BLK, TO:g=>g.TO, PRA:g=>g.PTS+g.REB+g.AST, PR:g=>g.PTS+g.REB, PA:g=>g.PTS+g.AST, RA:g=>g.REB+g.AST };
+  let defense = null;
+  let players = [];
+  let predictions = [];
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const teamCode = (v) => { const c=String(v||"").replace(/^(vs\.?|@)\s*/i,"").trim().toUpperCase(); return ALIASES[c] || c; };
+  const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const gameKey = (g) => g ? [g.d,g.o,g.r].join("|") : "";
+  const sumMetrics = (obj, keys) => keys.reduce((n,k)=>n+(Number(obj && obj[k])||0),0);
+  function matchupFor(team, stat) {
+    const code=teamCode(team), item=defense && defense.teams && defense.teams[code], keys=METRICS[stat];
+    if(!item || !item.games || !keys) return null;
+    const allowed=sumMetrics(item,keys), league=sumMetrics(defense.league_average,keys);
+    if(!league) return null;
+    const ranked=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>sumMetrics(b[1],keys)-sumMetrics(a[1],keys));
+    let rank=ranked.findIndex(([k])=>k===code)+1, total=ranked.length, threes=null;
+    if(stat==="3PM" && Number.isFinite(item.TPA) && defense.league_average.TPA) {
+      const attemptsRank=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>b[1].TPA-a[1].TPA).findIndex(([k])=>k===code)+1;
+      threes={attempts:item.TPA,attemptsLeague:defense.league_average.TPA,attemptsRank:attemptsRank,makes:item.TPM,makesRank:rank};
+      rank=Math.round((rank+attemptsRank)/2);
+    }
+    const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
+    return {team:code,allowed:allowed,league:league,rank:rank,total:total,label:label,games:item.games,coverage:item.coverage_players_per_game,threes:threes};
+  }
+  function syncMatchupInputs() {
+    if(!defense || !$("op") || !$("st")) return;
+    const m=matchupFor($("op").value,$("st").value);
+    if(!m) return;
+    const ratio=m.threes?((m.allowed/m.league)+(m.threes.attempts/m.threes.attemptsLeague))/2:(m.allowed/m.league);
+    $("oa").value=(ratio*m.league).toFixed(2);
+    $("la").value=m.league.toFixed(2);
+  }
+  function renderMatchup() {
+    const root=$("out"), section=root && root.querySelector(":scope > section");
+    if(!section) return;
+    const prior=$("matchup-insight"); if(prior) prior.remove();
+    const opponent=teamCode($("op").value), stat=$("st").value, m=matchupFor(opponent,stat);
+    if(!opponent) return;
+    const card=document.createElement("div"); card.id="matchup-insight"; card.className="matchup-insight";
+    if(!m) {
+      card.innerHTML='<h2>Matchup advantage</h2><p class="note">No reliable opponent sample is available for '+esc(opponent)+' yet. The rest of the player analysis is unchanged.</p>';
+    } else {
+      let html='<h2>Matchup advantage · '+esc(opponent)+'</h2><p class="note">'+esc(m.label)+' environment for '+esc(stat)+'. Rank is based on opponent production allowed per game; #1 allows the most. For threes, the rank blends both attempts and makes allowed.</p><div class="matchup-detail">';
+      html+='<div class="matchup-stat"><small>Opponent allowed</small><strong>'+m.allowed.toFixed(1)+' '+esc(stat)+'/game</strong></div>';
+      html+='<div class="matchup-stat"><small>League average</small><strong>'+m.league.toFixed(1)+'</strong></div>';
+      html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
+      html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' logged players per game</small></div>';
+      if(m.threes) {
+        html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
+        html+='<div class="matchup-stat"><small>3-point makes allowed</small><strong>'+m.threes.makes.toFixed(1)+'/game · #'+m.threes.makesRank+'</strong></div>';
+      }
+      html+='</div><p class="note">Matchup is one input, not a guarantee. Defensive averages are aggregated from tracked player box scores, so coverage can vary.</p>';
+      card.innerHTML=html;
+    }
+    const firstGrid=section.querySelector(".grid");
+    if(firstGrid) firstGrid.insertAdjacentElement("afterend",card); else section.appendChild(card);
+  }
+  function readStore() {
+    try { const v=JSON.parse(localStorage.getItem(STORE)||"[]"); predictions=Array.isArray(v)?v:[]; }
+    catch(e) { predictions=[]; }
+  }
+  function writeStore() {
+    try { localStorage.setItem(STORE,JSON.stringify(predictions)); }
+    catch(e) { const note=$("dailyReportNote"); if(note) note.textContent="Browser storage is unavailable; predictions cannot be saved."; }
+  }
+  function parseGameDate(label, reference) {
+    const m=String(label||"").match(/(\d{1,2})\/(\d{1,2})/); if(!m) return null;
+    const ref=new Date(reference), month=Number(m[1]), day=Number(m[2]);
+    let year=ref.getFullYear();
+    if(month>=9 && ref.getMonth()<7) year--;
+    if(month<8 && ref.getMonth()>=7) year++;
+    return new Date(year,month-1,day);
+  }
+  function gradePending() {
+    let changed=false;
+    predictions.forEach(p=>{
+      if(p.status!=="pending") return;
+      const player=players.find(x=>x.id===p.playerId || slug(x.name)===slug(p.player));
+      if(!player || !player.G || !player.G.length) return;
+      const base=player.G.findIndex(g=>gameKey(g)===p.lastGameKey);
+      let newer=[];
+      if(base>=0) newer=player.G.slice(0,base).reverse();
+      else newer=player.G.filter(g=>{const d=parseGameDate(g.d,p.createdAt);return d && d>=new Date(new Date(p.createdAt).setHours(0,0,0,0));});
+      if(!newer.length) return;
+      const next=newer[0], opp=teamCode(next.o), expected=teamCode(p.opponent);
+      if(expected && opp!==expected) {
+        p.status="void"; p.gameDate=next.d; p.note="Next logged game was "+opp+", not "+expected; changed=true; return;
+      }
+      if(!Number(next.min)) {
+        p.status="void"; p.gameDate=next.d; p.note="Player recorded no minutes in this game"; changed=true; return;
+      }
+      const fn=STAT_VALUE[p.stat], actual=fn?fn(next):NaN;
+      if(!Number.isFinite(actual)) return;
+      p.actual=actual; p.gameDate=next.d;
+      p.status=actual===Number(p.line)?"push":((actual>Number(p.line))===(p.side==="Over")?"hit":"miss");
+      p.gradedAt=Date.now(); changed=true;
+    });
+    if(changed) writeStore();
+  }
+  function savePrediction() {
+    const root=$("out"), values=root.querySelectorAll(".grid .m .big");
+    const projection=values[0] ? Number(values[0].textContent) : NaN;
+    const probability=values[1] ? Number(values[1].textContent.replace("%",""))/100 : NaN;
+    if(!Number.isFinite(projection) || !Number.isFinite(probability)) return;
+    const name=$("pl").value.trim(), player=players.find(x=>slug(x.name)===slug(name));
+    const item={
+      id:"pred-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
+      player:name,playerId:player?player.id:slug(name),stat:$("st").value,line:Number($("ln").value),
+      side:$("sd").value,projection:projection,probability:probability,
+      confidence:values[2]?values[2].textContent:"Unknown",opponent:teamCode($("op").value),
+      createdAt:Date.now(),date:new Date().toLocaleDateString("en-CA"),
+      lastGameKey:gameKey(player && player.G && player.G[0]),status:"pending",actual:null
+    };
+    predictions.unshift(item); writeStore(); renderReport();
+    const button=$("out").querySelector("#sv"); if(button){button.textContent="Saved to daily report";button.disabled=true;}
+  }
+  function reportMetric(label,value,detail) {
+    return '<div class="m"><small>'+esc(label)+'</small><span class="big">'+esc(value)+'</span>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>';
+  }
+  function renderReport() {
+    const period=$("reportWindow")?$("reportWindow").value:"30";
+    const cutoff=period==="all"?0:Date.now()-Number(period)*86400000;
+    const rows=predictions.filter(p=>!cutoff || p.createdAt>=cutoff);
+    const graded=rows.filter(p=>["hit","miss","push"].includes(p.status));
+    const hits=graded.filter(p=>p.status==="hit").length, misses=graded.filter(p=>p.status==="miss").length, pushes=graded.filter(p=>p.status==="push").length;
+    const decisions=hits+misses, accuracy=decisions?Math.round(hits/decisions*100)+"%":"—";
+    $("dailySummary").innerHTML=reportMetric("Predictions",rows.length,"saved")+
+      reportMetric("Graded",graded.length,rows.filter(p=>p.status==="pending").length+" pending")+
+      reportMetric("Record",hits+"–"+misses,pushes+" pushes")+
+      reportMetric("Accuracy",accuracy,decisions+" decisions");
+    const stats=[...new Set(rows.map(p=>p.stat))].sort();
+    $("dailyStats").innerHTML=stats.length?stats.map(stat=>{
+      const g=rows.filter(p=>p.stat===stat && (p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(stat,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
+    }).join(""):'<p class="report-empty">Save predictions to build accuracy by stat.</p>';
+    const confidenceLevels=["Low","Moderate","High"];
+    $("dailyConfidence").innerHTML=confidenceLevels.map(level=>{
+      const g=rows.filter(p=>p.confidence===level&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(level,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
+    }).join("");
+    const playerNames=[...new Set(rows.map(p=>p.player))];
+    $("dailyPlayers").innerHTML=playerNames.length?playerNames.map(name=>{
+      const g=rows.filter(p=>p.player===name&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(name,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+" hits / "+(g.length-h)+" misses":"Awaiting results");
+    }).sort((a,b)=>a.localeCompare(b)).join(""):'<p class="report-empty">Player accuracy appears after predictions are graded.</p>';
+    const confidentHits=rows.filter(p=>p.status==="hit").sort((a,b)=>b.probability-a.probability).slice(0,3);
+    const confidentMisses=rows.filter(p=>p.status==="miss").sort((a,b)=>b.probability-a.probability).slice(0,3);
+    const highlight=(p)=>'<div class="report-day"><strong>'+esc(p.player)+' · '+esc(p.side+' '+p.line+' '+p.stat)+'</strong><p class="note">Projection '+Number(p.projection).toFixed(1)+' · '+Math.round(p.probability*100)+'% model probability · '+esc(p.status.toUpperCase())+'</p></div>';
+    $("dailyHighlights").innerHTML=confidentHits.length||confidentMisses.length?'<div class="matchup-detail"><div><strong>Highest-confidence hits</strong>'+ (confidentHits.map(highlight).join("")||'<p class="note">No graded hits yet.</p>')+'</div><div><strong>Highest-confidence misses</strong>'+ (confidentMisses.map(highlight).join("")||'<p class="note">No graded misses yet.</p>')+'</div></div>':'<p class="report-empty">Highlights appear once predictions are graded.</p>';
+    const dates={}; rows.forEach(p=>(dates[p.date]||(dates[p.date]=[])).push(p));
+    const keys=Object.keys(dates).sort((a,b)=>new Date(b)-new Date(a));
+    $("dailyDays").innerHTML=keys.length?keys.map(day=>{
+      const list=dates[day],g=list.filter(p=>["hit","miss","push"].includes(p.status)),h=g.filter(p=>p.status==="hit").length,m=g.filter(p=>p.status==="miss").length,p=g.filter(p=>p.status==="push").length;
+      const acc=h+m?Math.round(h/(h+m)*100)+"% accuracy":"Awaiting results";
+      return '<div class="report-day"><h3>'+esc(day)+' · '+h+'–'+m+(p?' · '+p+' pushes':'')+' · '+acc+'</h3><p class="note">'+list.length+' predictions · '+list.filter(x=>x.status==="pending").length+' pending</p></div>';
+    }).join(""):'<p class="report-empty">No saved predictions in this period yet.</p>';
+    $("dailyTable").innerHTML='<tr><th>Player</th><th>Matchup</th><th>Prop</th><th>Projection</th><th>Probability</th><th>Actual</th><th>Result</th></tr>'+rows.map(p=>{
+      const result=p.status==="pending"?"Pending":p.status==="void"?"Void":p.status.toUpperCase();
+      const actual=p.status==="pending"?'<input type="number" step="0.5" data-prediction="'+esc(p.id)+'" placeholder="Pending" style="width:86px" aria-label="Actual result for '+esc(p.player)+'">':(p.actual??"—");
+      return '<tr><td>'+esc(p.player)+'</td><td>'+esc(p.opponent||"—")+'</td><td>'+esc(p.side+" "+p.line+" "+p.stat)+'</td><td>'+Number(p.projection).toFixed(1)+'</td><td>'+Math.round(p.probability*100)+'%</td><td>'+actual+'</td><td><span class="report-tag '+esc(p.status)+'">'+result+'</span></td></tr>';
+    }).join("")||'<tr><td colspan="7">No predictions saved yet.</td></tr>';
+    $("dailyTable").querySelectorAll("input[data-prediction]").forEach(input=>input.addEventListener("change",()=>{
+      if(input.value==="")return;const p=predictions.find(x=>x.id===input.dataset.prediction);if(!p)return;
+      p.actual=Number(input.value);p.status=p.actual===Number(p.line)?"push":((p.actual>Number(p.line))===(p.side==="Over")?"hit":"miss");p.manual=true;p.gradedAt=Date.now();writeStore();input.blur();renderReport();
+    }));
+    $("dailyReportNote").textContent="Saved in this browser · "+predictions.length+" total predictions · game logs refresh daily.";
+  }
+  function attachSaveButton() {
+    const button=$("out") && $("out").querySelector("#sv");
+    if(button && button.dataset.localReport!=="true") {
+      button.dataset.localReport="true";button.hidden=false;button.disabled=false;
+      button.onclick=savePrediction;button.textContent="Save this prediction";
+    }
+  }
+  async function init() {
+    readStore();
+    try {
+      const results=await Promise.all([
+        fetch("data/opponent_defense.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch("data/players.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[])
+      ]);
+      defense=results[0];players=results[1]||[];
+      gradePending();renderReport();syncMatchupInputs();
+      if($("log") && $("log").value.trim()) $("go").click();
+    } catch(e) { renderReport(); }
+  }
+  if($("op")) $("op").addEventListener("input",syncMatchupInputs);
+  if($("st")) $("st").addEventListener("change",()=>{syncMatchupInputs();setTimeout(()=>{if($("log").value.trim())$("go").click();},0);});
+  
+  if($("reportWindow")) $("reportWindow").addEventListener("change",renderReport);
+  let renderedSection=null;
+  const observer=new MutationObserver(()=>{attachSaveButton();const section=$("out")&&$("out").querySelector(":scope > section");if(section&&section!==renderedSection){renderedSection=section;renderMatchup();}});
+  if($("out")) observer.observe($("out"),{childList:true,subtree:true});
+  init();
+})();
