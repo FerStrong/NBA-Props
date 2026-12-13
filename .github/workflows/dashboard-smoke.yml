@@ -138,7 +138,7 @@ jobs:
                   await page.locator("#rosterGrid .roster-team").first.evaluate("(el) => { el.open = true; }")
                   await page.locator("#rosterGrid [data-roster-player]").click()
                   await page.locator("#st").select_option("3PM")
-                  await page.locator("#op").fill("BOS")
+                  await page.locator("#op").fill("Boston Celtics")
                   await page.locator("#go").click()
                   await page.wait_for_selector("#matchup-insight")
                   assert "Very favorable" in await page.locator("#matchup-insight").inner_text(), "Opponent rank was not shown."
@@ -153,6 +153,22 @@ jobs:
                   await page.locator("#dailyTable input[data-prediction]").fill("1")
                   await page.locator("#dailyTable input[data-prediction]").dispatch_event("change")
                   await page.wait_for_selector("#dailyTable .report-tag.hit")
+                  assert "Very favorable" in await page.locator("#dailyMatchups").inner_text(), "Accuracy by matchup was not recorded."
+                  async with page.expect_download() as download_info:
+                      await page.locator("#exportPredictions").click()
+                  report_download = await download_info.value
+                  assert report_download.suggested_filename == "nba-props-predictions-backup.json", "Prediction export filename is incorrect."
+                  await page.locator("#importPredictions").set_input_files({
+                      "name": "history.json", "mimeType": "application/json",
+                      "buffer": json.dumps({"predictions": [{
+                          "id": "imported-test", "player": "Imported test", "playerId": "imported-test",
+                          "stat": "PTS", "line": 10.5, "side": "Over", "projection": 12,
+                          "probability": 0.65, "confidence": "Moderate", "opponent": "BOS",
+                          "createdAt": 1, "date": "2026-12-12", "lastGameKey": "",
+                          "status": "pending", "actual": None, "matchup": None
+                      }]}).encode()
+                  })
+                  await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsDailyPredictionsV1') || '[]').some(p => p.id === 'imported-test')")
                   await page.evaluate("""async () => {
                       const data = await fetch("data/players.json").then(r => r.json());
                       const player = data.find(p => p.name === "Stephen Curry");
