@@ -33,7 +33,8 @@
     if(!defense || !$("op") || !$("st")) return;
     const m=matchupFor($("op").value,$("st").value);
     if(!m) return;
-    $("oa").value=m.allowed.toFixed(2);
+    const ratio=m.threes?((m.allowed/m.league)+(m.threes.attempts/m.threes.attemptsLeague))/2:(m.allowed/m.league);
+    $("oa").value=(ratio*m.league).toFixed(2);
     $("la").value=m.league.toFixed(2);
   }
   function renderMatchup() {
@@ -46,7 +47,7 @@
     if(!m) {
       card.innerHTML='<h2>Matchup advantage</h2><p class="note">No reliable opponent sample is available for '+esc(opponent)+' yet. The rest of the player analysis is unchanged.</p>';
     } else {
-      let html='<h2>Matchup advantage · '+esc(opponent)+'</h2><p class="note">'+esc(m.label)+' environment for '+esc(stat)+'. Rank is based on opponent production allowed per game; #1 allows the most.</p><div class="matchup-detail">';
+      let html='<h2>Matchup advantage · '+esc(opponent)+'</h2><p class="note">'+esc(m.label)+' environment for '+esc(stat)+'. Rank is based on opponent production allowed per game; #1 allows the most. For threes, the rank blends both attempts and makes allowed.</p><div class="matchup-detail">';
       html+='<div class="matchup-stat"><small>Opponent allowed</small><strong>'+m.allowed.toFixed(1)+' '+esc(stat)+'/game</strong></div>';
       html+='<div class="matchup-stat"><small>League average</small><strong>'+m.league.toFixed(1)+'</strong></div>';
       html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
