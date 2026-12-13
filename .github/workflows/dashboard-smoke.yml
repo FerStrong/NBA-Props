@@ -1,0 +1,109 @@
+name: Validate dashboard redesign
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "site/index.html"
+      - ".github/workflows/dashboard-smoke.yml"
+
+concurrency:
+  group: dashboard-redesign-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax and accordion structure
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.inline = "src" not in attrs and attrs.get("type", "").lower() not in ("application/json", "application/ld+json")
+                      self.current = []
+              def handle_data(self, data):
+                  if self.inline:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.inline:
+                      self.parts.append("".join(self.current))
+                      self.inline = False
+
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          parser = Scripts()
+          parser.feed(html)
+          assert parser.parts, "No inline JavaScript found."
+          Path("/tmp/dashboard-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
+          assert 'class="roster-team"' in html and '<details class="roster-team"' in html, "Collapsible team groups are missing."
+          assert 'id="expandTeams"' in html and 'id="collapseTeams"' in html, "Expand/collapse controls are missing."
+          assert 'id="rosterSearch"' in html and 'id="rosterPosition"' in html, "Roster search or position filter is missing."
+          print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
+          PY
+          node --check /tmp/dashboard-inline.js
+
+      - name: Browser-test collapsible team directory
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8000 --directory site >/tmp/nba-props-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+
+          async def main():
+              errors = []
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  await page.goto("http://127.0.0.1:8000", wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
+                  teams = page.locator("#rosterGrid .roster-team")
+                  total = await teams.count()
+                  first = teams.first
+                  await first.locator("summary").click()
+                  assert await first.evaluate("(el) => el.open"), "Team panel did not open."
+                  await first.locator("summary").click()
+                  assert not await first.evaluate("(el) => el.open"), "Team panel did not close."
+                  await page.locator("#expandTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() == total, "Expand all did not open every team."
+                  await page.locator("#collapseTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() == 0, "Collapse all did not close every team."
+                  await page.locator("#rosterHasLogs").check()
+                  logged_cards = await page.locator("#rosterGrid .player-card").count()
+                  assert 0 < logged_cards < 529, f"Saved-game-log filter returned unexpected count: {logged_cards}."
+                  await page.locator("#rosterHasLogs").uncheck()
+                  await page.locator("#rosterSearch").fill("Stephen Curry")
+                  assert await page.locator("#rosterGrid .player-card").count() == 1, "Player search stopped working."
+                  await page.locator("#rosterSearch").fill("")
+                  await page.wait_for_timeout(250)
+                  await page.locator("#rosterGrid .roster-team").first.locator("summary").click()
+                  await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsOpenTeams') || '[]').length > 0")
+                  await page.reload(wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() >= 1, "Expanded team state did not persist after reload."
+                  await browser.close()
+              assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
+              print(f"Passed browser interaction checks across {total} NBA teams.")
+          asyncio.run(main())
+          PY
