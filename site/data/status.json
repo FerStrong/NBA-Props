@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T18:09:33+00:00",
+ "updated": "2026-12-13T19:19:14+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -1291,6 +1291,10 @@
    "games": 7,
    "last_game": "Sat 11/21"
   },
+  "ak-okereke": {
+   "games": 0,
+   "last_game": null
+  },
   "alex-karaban": {
    "games": 9,
    "last_game": "Wed 11/25"
@@ -1304,8 +1308,8 @@
    "last_game": "Sat 12/12"
   },
   "amari-williams": {
-   "games": 22,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "anthony-edwards": {
    "games": 4,
@@ -1316,8 +1320,8 @@
    "last_game": "Sat 11/28"
   },
   "ariel-hukporti": {
-   "games": 53,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "asa-newell": {
    "games": 5,
@@ -1332,8 +1336,8 @@
    "last_game": "Wed 10/21"
   },
   "ben-simmons": {
-   "games": 51,
-   "last_game": "Sun 4/13"
+   "games": 0,
+   "last_game": null
   },
   "bennedict-mathurin": {
    "games": 13,
@@ -1348,8 +1352,8 @@
    "last_game": "Wed 11/11"
   },
   "bradley-beal": {
-   "games": 6,
-   "last_game": "Sat 11/8"
+   "games": 0,
+   "last_game": null
   },
   "brandon-ingram": {
    "games": 7,
@@ -1472,8 +1476,8 @@
    "last_game": "Sat 12/12"
   },
   "dereck-lively-ii": {
-   "games": 7,
-   "last_game": "Fri 11/21"
+   "games": 0,
+   "last_game": null
   },
   "devin-carter": {
    "games": 2,
@@ -1488,8 +1492,8 @@
    "last_game": "Sat 12/12"
   },
   "donte-divincenzo": {
-   "games": 82,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "dorian-finney-smith": {
    "games": 6,
@@ -1500,8 +1504,8 @@
    "last_game": "Sat 11/14"
   },
   "drew-timme": {
-   "games": 26,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "dru-smith": {
    "games": 10,
@@ -1612,8 +1616,8 @@
    "last_game": "Sun 10/25"
   },
   "jalen-wilson": {
-   "games": 54,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "jamaree-bouyea": {
    "games": 11,
@@ -1624,8 +1628,8 @@
    "last_game": "Sat 12/12"
   },
   "jamir-watkins": {
-   "games": 49,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "jaren-jackson-jr": {
    "games": 4,
@@ -1660,8 +1664,8 @@
    "last_game": "Mon 11/30"
   },
   "jimmy-butler-iii": {
-   "games": 38,
-   "last_game": "Mon 1/19"
+   "games": 0,
+   "last_game": null
   },
   "jock-landale": {
    "games": 11,
@@ -1672,16 +1676,16 @@
    "last_game": "Thu 12/10"
   },
   "johnny-furphy": {
-   "games": 35,
-   "last_game": "Sun 2/8"
+   "games": 0,
+   "last_game": null
   },
   "jonas-aidoo": {
    "games": 1,
    "last_game": "Mon 11/23"
   },
   "jonathan-isaac": {
-   "games": 50,
-   "last_game": "Thu 3/12"
+   "games": 0,
+   "last_game": null
   },
   "jonathan-mogbo": {
    "games": 5,
@@ -1692,8 +1696,8 @@
    "last_game": "Sun 11/29"
   },
   "jordan-miller": {
-   "games": 61,
-   "last_game": "Wed 4/15"
+   "games": 0,
+   "last_game": null
   },
   "josh-dix": {
    "games": 10,
@@ -1704,8 +1708,8 @@
    "last_game": "Sun 10/25"
   },
   "julian-phillips": {
-   "games": 48,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "julian-reese": {
    "games": 6,
@@ -1728,8 +1732,8 @@
    "last_game": "Sat 12/12"
   },
   "kam-jones": {
-   "games": 37,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "karim-lopez": {
    "games": 7,
@@ -1744,8 +1748,8 @@
    "last_game": "Thu 12/10"
   },
   "kevin-mccullar-jr": {
-   "games": 19,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "kevin-porter-jr": {
    "games": 4,
@@ -1776,8 +1780,8 @@
    "last_game": "Wed 11/4"
   },
   "kristaps-porzingis": {
-   "games": 34,
-   "last_game": "Fri 4/17"
+   "games": 0,
+   "last_game": null
   },
   "kyle-anderson": {
    "games": 11,
@@ -1812,12 +1816,16 @@
    "last_game": "Mon 11/30"
   },
   "mark-williams": {
-   "games": 61,
-   "last_game": "Tue 4/14"
+   "games": 0,
+   "last_game": null
   },
   "maxime-raynaud": {
    "games": 3,
    "last_game": "Thu 12/10"
+  },
+  "michael-ajayi": {
+   "games": 0,
+   "last_game": null
   },
   "mike-conley": {
    "games": 9,
@@ -1828,20 +1836,20 @@
    "last_game": "Sat 12/12"
   },
   "moses-moody": {
-   "games": 60,
-   "last_game": "Mon 3/23"
+   "games": 0,
+   "last_game": null
   },
   "mouhamed-gueye": {
-   "games": 77,
-   "last_game": "Fri 4/10"
+   "games": 0,
+   "last_game": null
   },
   "moussa-cisse": {
    "games": 13,
    "last_game": "Thu 12/10"
   },
   "nae-qwan-tomlin": {
-   "games": 64,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "nate-bittle": {
    "games": 1,
@@ -1864,16 +1872,16 @@
    "last_game": "Thu 12/10"
   },
   "noah-penda": {
-   "games": 59,
-   "last_game": "Fri 4/17"
+   "games": 0,
+   "last_game": null
   },
   "norchad-omier": {
    "games": 9,
    "last_game": "Sat 12/12"
   },
   "orlando-robinson": {
-   "games": 4,
-   "last_game": "Fri 12/26"
+   "games": 0,
+   "last_game": null
   },
   "oscar-tshiebwe": {
    "games": 12,
@@ -1898,6 +1906,14 @@
   "pj-hall": {
    "games": 2,
    "last_game": "Fri 10/30"
+  },
+  "quadir-copeland": {
+   "games": 0,
+   "last_game": null
+  },
+  "rafael-castro": {
+   "games": 0,
+   "last_game": null
   },
   "rasheer-fleming": {
    "games": 9,
@@ -1928,16 +1944,16 @@
    "last_game": "Sat 12/12"
   },
   "sean-pedulla": {
-   "games": 7,
-   "last_game": "Fri 4/10"
+   "games": 0,
+   "last_game": null
   },
   "sergio-de-larrea": {
    "games": 4,
    "last_game": "Mon 10/26"
   },
   "shaedon-sharpe": {
-   "games": 51,
-   "last_game": "Tue 4/14"
+   "games": 0,
+   "last_game": null
   },
   "simone-fontecchio": {
    "games": 13,
@@ -1962,6 +1978,10 @@
   "tacko-fall": {
    "games": 9,
    "last_game": "Sat 12/12"
+  },
+  "tarik-biberovic": {
+   "games": 0,
+   "last_game": null
   },
   "tarris-reed-jr": {
    "games": 14,
@@ -1988,8 +2008,8 @@
    "last_game": "Sun 11/15"
   },
   "tobias-harris": {
-   "games": 63,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "tolu-smith": {
    "games": 13,
@@ -2008,8 +2028,8 @@
    "last_game": "Thu 12/10"
   },
   "tristan-vukcevic": {
-   "games": 49,
-   "last_game": "Wed 4/1"
+   "games": 0,
+   "last_game": null
   },
   "tyler-bilodeau": {
    "games": 2,
@@ -2023,13 +2043,17 @@
    "games": 7,
    "last_game": "Thu 12/10"
   },
+  "ugonna-onyenso": {
+   "games": 0,
+   "last_game": null
+  },
   "vit-krejci": {
    "games": 7,
    "last_game": "Wed 11/4"
   },
   "vladislav-goldin": {
-   "games": 9,
-   "last_game": "Sun 4/12"
+   "games": 0,
+   "last_game": null
   },
   "yang-hansen": {
    "games": 11,
@@ -2057,7 +2081,6 @@
   }
  },
  "errors": [
-  "AK Okereke: no games returned; kept the previous data",
   "Arthur Kaluma: ESPN's reply has a different shape than expected; kept the previous data",
   "Henri Veesaar: ESPN's reply has a different shape than expected; kept the previous data",
   "Izaiyah Nelson: ESPN's reply has a different shape than expected; kept the previous data",
@@ -2066,12 +2089,7 @@
   "Johni Broome: ESPN kept failing: https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4433569/gamelog",
   "Kylan Boswell: ESPN's reply has a different shape than expected; kept the previous data",
   "Lawson Lovering: ESPN kept failing: https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4596528/gamelog",
-  "Michael Ajayi: no games returned; kept the previous data",
-  "Quadir Copeland: no games returned; kept the previous data",
-  "Rafael Castro: no games returned; kept the previous data",
   "Richie Saunders: ESPN's reply has a different shape than expected; kept the previous data",
-  "Tarik Biberovic: no games returned; kept the previous data",
-  "Thomas Sorber: ESPN's reply has a different shape than expected; kept the previous data",
-  "Ugonna Onyenso: no games returned; kept the previous data"
+  "Thomas Sorber: ESPN's reply has a different shape than expected; kept the previous data"
  ]
 }
