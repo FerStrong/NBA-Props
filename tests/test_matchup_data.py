@@ -1,5 +1,5 @@
 import unittest
-from scripts.build_matchup_data import build, opponent_code
+from scripts.build_matchup_data import build, opponent_code, parse_summary
 
 
 class MatchupDataTests(unittest.TestCase):
@@ -26,6 +26,42 @@ class MatchupDataTests(unittest.TestCase):
         players = [{"G": [{"d": "Mon 12/1", "o": "vs BOS", "min": 20, "PTS": 10}]}
                    for _ in range(5)]
         self.assertNotIn("BOS", build(players)["teams"])
+
+    def test_parse_full_espn_boxscore_includes_three_point_attempts(self):
+        summary = {"boxscore": {"players": [
+            {"team": {"abbreviation": "BOS"}, "statistics": [{
+                "names": ["MIN", "3PT", "PTS", "REB", "AST", "STL", "BLK", "TO"],
+                "athletes": [
+                    {"stats": ["32:10", "4-9", "22", "5", "4", "1", "0", "2"]},
+                    {"stats": ["18:00", "2-4", "11", "3", "1", "0", "1", "0"]},
+                    {"stats": ["DNP", "0-0", "0", "0", "0", "0", "0", "0"]},
+                ],
+            }]},
+            {"team": {"abbreviation": "NYK"}, "statistics": [{
+                "names": ["MIN", "3PT", "PTS", "REB", "AST", "STL", "BLK", "TO"],
+                "athletes": [
+                    {"stats": ["35:00", "3-8", "19", "7", "6", "2", "1", "3"]},
+                    {"stats": ["20:00", "1-3", "8", "2", "2", "0", "0", "1"]},
+                ],
+            }]},
+        ]}}
+        teams = parse_summary(summary)
+        self.assertEqual(teams["BOS"]["TPM"], 6)
+        self.assertEqual(teams["BOS"]["TPA"], 13)
+        self.assertEqual(teams["BOS"]["players"], 2)
+        self.assertEqual(teams["NY"]["TPM"], 4)
+
+    def test_full_boxscores_drive_allowed_stats_and_three_point_ranks(self):
+        boxscores = {"event-1": {"teams": {
+            "BOS": {"players": 10, "PTS": 110, "REB": 45, "AST": 25, "TPM": 12, "TPA": 32, "STL": 7, "BLK": 4, "TO": 13},
+            "NY": {"players": 10, "PTS": 120, "REB": 48, "AST": 29, "TPM": 16, "TPA": 42, "STL": 8, "BLK": 5, "TO": 15},
+        }}}
+        result = build([], boxscores)
+        self.assertEqual(result["teams"]["BOS"]["PTS"], 120)
+        self.assertEqual(result["teams"]["BOS"]["TPM"], 16)
+        self.assertEqual(result["teams"]["BOS"]["TPA"], 42)
+        self.assertTrue(result["three_point_attempts_available"])
+        self.assertEqual(result["boxscore_games"], 1)
 
 
 if __name__ == "__main__":
