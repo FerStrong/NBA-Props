@@ -232,6 +232,8 @@ function selectRosterPlayer(p){if(!p)return;$("pl").value=p.name;$("log").value=
 $("ps").onchange=()=>selectRosterPlayer(PL.find(x=>x.id==$("ps").value));
 
 let PLAYER_META={};
+const OPEN_TEAMS=new Set((()=>{try{return JSON.parse(localStorage.getItem("nbaPropsOpenTeams")||"[]")}catch{return []}})());
+function saveOpenTeams(){try{localStorage.setItem("nbaPropsOpenTeams",JSON.stringify([...OPEN_TEAMS]))}catch{}}
 function metaFor(p){return PLAYER_META[String(p.espn_id||p.id)]||p||{}}
 function drawRoster(){
  const search=($("rosterSearch").value||"").trim().toLowerCase(),selectedTeams=[...document.querySelectorAll("#rosterTeams input:checked")].map(i=>i.value),posFilter=$("rosterPosition").value,sort=$("rosterSort").value;
@@ -246,11 +248,12 @@ function drawRoster(){
  const grouped={};for(const p of available){const m=metaFor(p),key=m.teamAbbr||"UNASSIGNED";(grouped[key]??=[]).push(p)}
  $("rosterGrid").innerHTML=Object.keys(grouped).sort((a,b)=>sort==="ppg"?((grouped[b][0].ppg??-1)-(grouped[a][0].ppg??-1)):a.localeCompare(b)).map(ab=>{
   const list=grouped[ab],m=metaFor(list[0]),teamName=m.teamName||"Team information unavailable",logo=m.logo||"";
-  return `<details class="roster-team"><summary><div class="roster-team-head">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.hidden=true">`:""}<div><h3>${esc(teamName)}</h3><small>${list.length} player${list.length===1?"":"s"} · ${esc(ab)}</small></div></div></summary>
+  return `<details class="roster-team" data-team="${esc(ab)}"${OPEN_TEAMS.has(ab)?" open":""}><summary><div class="roster-team-head">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.hidden=true">`:""}<div><h3>${esc(teamName)}</h3><small>${list.length} player${list.length===1?"":"s"} · ${esc(ab)} · Top: ${esc(list[0].name)}${list[0].ppg==null?"":" ("+Number(list[0].ppg).toFixed(1)+" PPG)"}</small></div></div></summary>
    <div class="roster-cards">${list.map(p=>{const x=metaFor(p),saved=PL.find(q=>String(q.espn_id)===String(p.espn_id||p.id));return `<article class="player-card"><strong>${esc(p.name)}</strong><div class="player-meta"><span class="position-chip">${esc(x.position||"Position unavailable")}</span>${p.jersey?"#"+esc(p.jersey):""}</div>
     <div class="player-stats"><span class="player-ppg">${p.ppg==null?"—":Number(p.ppg).toFixed(1)} <small>PPG</small></span><span class="player-rank">${p.rank?"#"+p.rank+" in NBA":"No PPG rank"}</span></div>
     <button type="button" data-roster-player="${esc(p.espn_id||p.id)}">${saved?"Open game log":"Select player"}</button></article>`}).join("")}</div></details>`
  }).join("");
+ $("rosterGrid").querySelectorAll(".roster-team").forEach(el=>el.addEventListener("toggle",()=>{if(el.open)OPEN_TEAMS.add(el.dataset.team);else OPEN_TEAMS.delete(el.dataset.team);saveOpenTeams()}));
  $("rosterGrid").querySelectorAll("[data-roster-player]").forEach(b=>b.onclick=()=>selectDirectoryPlayer(LEAGUE_PLAYERS.find(q=>String(q.espn_id||q.id)===b.dataset.rosterPlayer)));
 }
 function selectDirectoryPlayer(p){
@@ -267,8 +270,8 @@ async function loadPlayerMetadata(){
 }
 $("rosterSearch").addEventListener("input",drawRoster);$("rosterPosition").addEventListener("change",drawRoster);$("rosterSort").addEventListener("change",drawRoster);$("rosterTeams").addEventListener("change",drawRoster);
 $("clearTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterTeams input").forEach(i=>i.checked=false);drawRoster()});
-$("expandTeams").addEventListener("click",()=>document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>el.open=true));
-$("collapseTeams").addEventListener("click",()=>document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>el.open=false));
+$("expandTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>{OPEN_TEAMS.add(el.dataset.team);el.open=true});saveOpenTeams()});
+$("collapseTeams").addEventListener("click",()=>{document.querySelectorAll("#rosterGrid .roster-team").forEach(el=>el.open=false);OPEN_TEAMS.clear();saveOpenTeams()});
 $("psv").onclick=async()=>{const name=$("pl").value.trim();if(!name){$("pm").textContent="Enter the player’s name first.";return}let G;try{G=parse($("log").value).G}catch(e){$("pm").textContent=String(e);return}if(!G.length){$("pm").textContent="No games found in the pasted log.";return}if(!$("nf").checked)G.reverse();
  const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),old=PL.find(p=>p.id==id),seen=new Set(),M2=[...G,...(old?old.G:[])].filter(g=>{const k=g.d+"|"+g.o;if(seen.has(k))return false;seen.add(k);return true});
  M2.sort((a,b)=>(dk(b.d)-dk(a.d))||0);const clean=M2.map(g=>Object.fromEntries(Object.entries(g).map(([k,v])=>[k,typeof v=="number"&&isNaN(v)?null:v])));
