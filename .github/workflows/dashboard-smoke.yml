@@ -113,6 +113,11 @@ jobs:
                   await page.locator("#rosterSearch").fill("Stephen Curry")
                   assert await page.locator("#rosterGrid .player-card").count() == 1, "Player search stopped working."
                   await page.locator("#rosterSearch").fill("")
+                  await page.locator("#ps").select_option(label="Stephen Curry (12 games)")
+                  await page.locator("#go").click()
+                  await page.wait_for_selector(".game-chart", timeout=10000)
+                  assert await page.locator(".game-chart svg .game-bar").count() >= 10, "Game-by-game chart did not render its bars."
+                  assert "GAME-BY-GAME RESULTS" in await page.locator(".chart-topline").inner_text(), "Chart title is missing."
                   await page.wait_for_timeout(250)
                   await page.locator("#rosterGrid .roster-team").first.locator("summary").click()
                   await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsOpenTeams') || '[]').length > 0")
