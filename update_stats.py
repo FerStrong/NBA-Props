@@ -105,7 +105,7 @@ def to_game(row, teams):
     home = g["home_team_id"] == t["id"]
     opp = g["visitor_team_id"] if home else g["home_team_id"]
     game = {"d": label(g["date"]), "o": ("vs " if home else "@ ") + teams.get(opp, "?"), "r": result(g, t["id"]),
-            "min": mins, "PTS": row["pts"], "REB": row["reb"], "AST": row["ast"], "TPM": row["fg3m"],
+            "min": mins, "PTS": row["pts"], "REB": row["reb"], "AST": row["ast"], "TPM": row["fg3m"], "TPA": row.get("fg3a", 0),
             "STL": row["stl"], "BLK": row["blk"], "TO": row["turnover"]}
     return (g["date"], g["id"]), game
 
@@ -191,7 +191,7 @@ def espn_games(pid):
                 out[ev["eventId"]] = ((day.isoformat(), str(ev["eventId"])), {
                     "d": f"{day:%a} {day.month}/{day.day}", "o": f"{meta.get('atVs', 'vs')} {opp}", "r": res,
                     "min": num("MIN"), "PTS": num("PTS"), "REB": num("REB"), "AST": num("AST"),
-                    "TPM": int(str(s[ix["3PT"]]).split("-")[0] or 0), "STL": num("STL"), "BLK": num("BLK"), "TO": num("TO")})
+                    "TPM": int(str(s[ix["3PT"]]).split("-")[0] or 0), "TPA": int(str(s[ix["3PT"]]).split("-")[1]) if len(str(s[ix["3PT"]]).split("-")) > 1 and str(s[ix["3PT"]]).split("-")[1].isdigit() else 0, "STL": num("STL"), "BLK": num("BLK"), "TO": num("TO")})
     return sorted(out.values(), key=lambda x: x[0], reverse=True)
 
 
