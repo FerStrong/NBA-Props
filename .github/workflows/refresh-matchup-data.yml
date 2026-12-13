@@ -36,9 +36,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
       - name: Build current-season opponent defense
         run: python scripts/build_matchup_data.py
 
