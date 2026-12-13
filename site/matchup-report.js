@@ -20,13 +20,13 @@
     const allowed=sumMetrics(item,keys), league=sumMetrics(defense.league_average,keys);
     if(!league) return null;
     const ranked=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>sumMetrics(b[1],keys)-sumMetrics(a[1],keys));
-    const rank=ranked.findIndex(([k])=>k===code)+1, total=ranked.length;
-    const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
-    let threes=null;
+    let rank=ranked.findIndex(([k])=>k===code)+1, total=ranked.length, threes=null;
     if(stat==="3PM" && Number.isFinite(item.TPA) && defense.league_average.TPA) {
       const attemptsRank=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>b[1].TPA-a[1].TPA).findIndex(([k])=>k===code)+1;
       threes={attempts:item.TPA,attemptsLeague:defense.league_average.TPA,attemptsRank:attemptsRank,makes:item.TPM,makesRank:rank};
+      rank=Math.round((rank+attemptsRank)/2);
     }
+    const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
     return {team:code,allowed:allowed,league:league,rank:rank,total:total,label:label,games:item.games,coverage:item.coverage_players_per_game,threes:threes};
   }
   function syncMatchupInputs() {
@@ -91,6 +91,9 @@
       const next=newer[0], opp=teamCode(next.o), expected=teamCode(p.opponent);
       if(expected && opp!==expected) {
         p.status="void"; p.gameDate=next.d; p.note="Next logged game was "+opp+", not "+expected; changed=true; return;
+      }
+      if(!Number(next.min)) {
+        p.status="void"; p.gameDate=next.d; p.note="Player recorded no minutes in this game"; changed=true; return;
       }
       const fn=STAT_VALUE[p.stat], actual=fn?fn(next):NaN;
       if(!Number.isFinite(actual)) return;
