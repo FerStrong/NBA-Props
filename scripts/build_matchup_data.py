@@ -22,7 +22,7 @@ METRICS = ("PTS", "REB", "AST", "TPM", "TPA", "STL", "BLK", "TO")
 
 
 def opponent_code(value):
-    match = re.search(r"(?:vs\\.?|@)\\s*([A-Z]{2,4})", str(value or "").upper())
+    match = re.search(r"(?:vs\.?|@)\s*([A-Z]{2,4})", str(value or "").upper())
     if not match:
         return None
     code = match.group(1)
@@ -34,7 +34,7 @@ def build(players):
     for player in players:
         for game in player.get("G", []):
             opponent = opponent_code(game.get("o"))
-            date_match = re.search(r"\\d{1,2}/\\d{1,2}", str(game.get("d", "")))
+            date_match = re.search(r"\d{1,2}/\d{1,2}", str(game.get("d", "")))
             if not opponent or not date_match:
                 continue
             # Do not count DNP/zero-minute rows as defensive production.
@@ -80,7 +80,7 @@ def main():
     players = json.loads((DATA / "players.json").read_text(encoding="utf-8"))
     output = build(players)
     (DATA / "opponent_defense.json").write_text(
-        json.dumps(output, separators=(",", ":")) + "\\n", encoding="utf-8")
+        json.dumps(output, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote opponent defense for {len(output['teams'])} teams.")
 
 
