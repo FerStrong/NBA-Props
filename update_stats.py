@@ -166,7 +166,14 @@ def et_date(stamp):
         return (dt - timedelta(hours=5)).date()
 
 
-def espn_games(pid):
+def in_season(day, season):
+    """Return whether an ESPN game date belongs to the configured NBA season."""
+    start = date(int(season), 8, 1)
+    end = date(int(season) + 1, 8, 1)
+    return start <= day < end
+
+
+def espn_games(pid, season):
     d = espn_get(ESPN_LOG.format(pid))
     labels, events = d.get("labels"), d.get("events")
     if not labels or not isinstance(events, dict):
@@ -186,6 +193,8 @@ def espn_games(pid):
                     continue  # the NBA Cup final isn't a regular-season game
                 num = lambda k: int(float(s[ix[k]])) if str(s[ix[k]]).replace(".", "", 1).isdigit() else 0
                 day = et_date(meta["gameDate"])
+                if not in_season(day, season):
+                    continue  # ESPN may include prior seasons in its game-log response
                 opp = (meta.get("opponent") or {}).get("abbreviation", "?")
                 res = f"{meta.get('gameResult', '')} {meta.get('score', '')}".strip()
                 three = str(s[ix["3PT"]]).strip()
@@ -224,11 +233,11 @@ def main():
             entry = entry if isinstance(entry, dict) else {"name": entry}
             name = entry["name"]
             slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            pid = entry.get("id") or old.get(slug, {}).get(idkey)
             try:
-                pid = entry.get("id") or old.get(slug, {}).get(idkey)
                 if source == "espn":
                     pid = pid or espn_find(name, ids)
-                    games = espn_games(pid)
+                    games = espn_games(pid, season)
                 else:
                     pid = pid or find_player(name)["id"]
                     rows = {}
@@ -236,9 +245,8 @@ def main():
                         for r in pages("/stats", {"player_ids[]": [pid], "seasons[]": [season], "season_type": kind}):
                             rows[r["game"]["id"]] = r
                     games = sorted((x for x in (to_game(r, teams) for r in rows.values()) if x), key=lambda x: x[0], reverse=True)
-                if not games and slug in old:
-                    raise RuntimeError("no games returned; kept the previous data")
-                out[slug] = {"id": slug, idkey: pid, "name": name, "G": [g for _, g in games], "t": int(time.time() * 1000)}
+                out[slug] = {"id": slug, idkey: pid, "name": name, "season": season,
+                             "G": [g for _, g in games], "t": int(time.time() * 1000)}
                 info[slug] = {"games": len(games), "last_game": games[0][1]["d"] if games else None}
                 print(f"{name}: {len(games)} games")
             except PermissionError:
@@ -246,6 +254,12 @@ def main():
             except Exception as e:  # one bad player must not stop the others
                 errors.append(f"{name}: {e}")
                 print(f"{name}: FAILED - {e}", file=sys.stderr)
+                previous = old.get(slug)
+                if previous and previous.get("season") == season:
+                    out[slug] = previous  # preserve only data explicitly tagged to this season
+                else:
+                    out[slug] = {"id": slug, idkey: pid, "name": name, "season": season,
+                                 "G": [], "t": int(time.time() * 1000)}
     except PermissionError as e:
         sys.exit(f"Stopped without changing any data: {e}")
     wanted = {re.sub(r"[^a-z0-9]+", "-", (p["name"] if isinstance(p, dict) else p).lower()).strip("-") for p in cfg["players"]}
