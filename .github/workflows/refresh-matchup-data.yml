@@ -1,0 +1,67 @@
+name: Refresh current-season matchup data
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/refresh-matchup-data.yml"
+      - "scripts/build_matchup_data.py"
+      - "site/data/players.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh-matchups:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build current-season opponent defense
+        run: python scripts/build_matchup_data.py
+
+      - name: Save matchup data and prune old cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cache/espn_boxscores.json site/data/opponent_defense.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh current-season matchup data"
+            git fetch origin main
+            git rebase -X theirs origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
