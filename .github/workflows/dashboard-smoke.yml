@@ -6,11 +6,10 @@ on:
     paths:
       - "site/index.html"
       - ".github/workflows/dashboard-smoke.yml"
-  push:
-    branches: ["feature/premium-dashboard-redesign-2026-12-12"]
-    paths:
-      - "site/index.html"
-      - ".github/workflows/dashboard-smoke.yml"
+
+concurrency:
+  group: dashboard-redesign-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
