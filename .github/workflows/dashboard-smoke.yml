@@ -59,3 +59,47 @@ jobs:
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
+
+      - name: Browser-test collapsible team directory
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8000 --directory site >/tmp/nba-props-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+
+          async def main():
+              errors = []
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  await page.goto("http://127.0.0.1:8000", wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
+                  teams = page.locator("#rosterGrid .roster-team")
+                  total = await teams.count()
+                  first = teams.first
+                  await first.locator("summary").click()
+                  assert await first.evaluate("(el) => el.open"), "Team panel did not open."
+                  await first.locator("summary").click()
+                  assert not await first.evaluate("(el) => el.open"), "Team panel did not close."
+                  await page.locator("#expandTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() == total, "Expand all did not open every team."
+                  await page.locator("#collapseTeams").click()
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() == 0, "Collapse all did not close every team."
+                  await page.locator("#rosterSearch").fill("Stephen Curry")
+                  assert await page.locator("#rosterGrid .player-card").count() == 1, "Player search stopped working."
+                  await page.locator("#rosterSearch").fill("")
+                  await page.wait_for_timeout(250)
+                  await page.locator("#rosterGrid .roster-team").first.locator("summary").click()
+                  await page.reload(wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#rosterGrid .roster-team').length >= 25", timeout=30000)
+                  assert await page.locator("#rosterGrid .roster-team[open]").count() >= 1, "Expanded team state did not persist after reload."
+                  await browser.close()
+              assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
+              print(f"Passed browser interaction checks across {total} NBA teams.")
+          asyncio.run(main())
+          PY
