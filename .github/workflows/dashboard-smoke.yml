@@ -90,6 +90,10 @@ jobs:
                   assert await page.locator("#rosterGrid .roster-team[open]").count() == total, "Expand all did not open every team."
                   await page.locator("#collapseTeams").click()
                   assert await page.locator("#rosterGrid .roster-team[open]").count() == 0, "Collapse all did not close every team."
+                  await page.locator("#rosterHasLogs").check()
+                  logged_cards = await page.locator("#rosterGrid .player-card").count()
+                  assert 0 < logged_cards < 529, f"Saved-game-log filter returned unexpected count: {logged_cards}."
+                  await page.locator("#rosterHasLogs").uncheck()
                   await page.locator("#rosterSearch").fill("Stephen Curry")
                   assert await page.locator("#rosterGrid .player-card").count() == 1, "Player search stopped working."
                   await page.locator("#rosterSearch").fill("")
