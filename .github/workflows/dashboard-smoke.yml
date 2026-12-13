@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "site/index.html"
+      - "site/matchup-report.js"
+      - "update_stats.py"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/update.yml"
       - ".github/workflows/dashboard-smoke.yml"
 
 concurrency:
@@ -57,14 +62,19 @@ jobs:
           assert 'id="rosterSearch"' in html and 'id="rosterPosition"' in html, "Roster search or position filter is missing."
           assert 'id="teamSearch"' in html and 'id="selectVisibleTeams"' in html, "Searchable multi-team picker is missing."
           assert "game-chart" in html and "chart-legend" in html and 'stroke-dasharray="2 5"' in html and 'text-anchor="end"' in html and "var(--hit)" in html, "Dotted green target line or left-side line value is missing."
+          assert 'id="daily-report"' in html and 'src="matchup-report.js"' in html, "Daily report or matchup script is missing."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
+          node --check site/matchup-report.js
+      - name: Test matchup data aggregation
+        run: python -m unittest discover -s tests -v
 
       - name: Browser-test collapsible team directory
         run: |
           python -m pip install playwright
           python -m playwright install --with-deps chromium
+          cp tests/fixtures/opponent_defense.json site/data/opponent_defense.json
           python -m http.server 8000 --directory site >/tmp/nba-props-http.log 2>&1 &
           SERVER_PID=$!
           trap "kill $SERVER_PID" EXIT
