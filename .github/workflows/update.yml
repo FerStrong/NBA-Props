@@ -10,6 +10,9 @@ on:
     paths-ignore:
       - ".github/workflows/update.yml"
       - ".github/workflows/deploy-site.yml"
+      - ".github/workflows/refresh-matchup-data.yml"
+      - "scripts/build_matchup_data.py"
+      - "site/data/players.json"
   workflow_dispatch:
   schedule:
     - cron: "30 10 * * *"
@@ -67,7 +70,7 @@ jobs:
             # The workflow may have started before a website or code PR was merged.
             # Rebase the generated data commit onto the latest main before pushing.
             git fetch origin main
-            git rebase origin/main
+            git rebase -X theirs origin/main
             git push origin HEAD:main
           fi
 
