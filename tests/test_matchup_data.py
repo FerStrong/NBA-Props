@@ -1,8 +1,16 @@
 import unittest
+from datetime import date
 from scripts.build_matchup_data import build, opponent_code, parse_summary
+from update_stats import in_season
 
 
 class MatchupDataTests(unittest.TestCase):
+    def test_configured_season_window_excludes_previous_season_games(self):
+        self.assertFalse(in_season(date(2026, 4, 12), 2026))
+        self.assertTrue(in_season(date(2026, 10, 21), 2026))
+        self.assertTrue(in_season(date(2027, 4, 17), 2026))
+        self.assertFalse(in_season(date(2027, 8, 1), 2026))
+
     def test_team_aliases(self):
         self.assertEqual(opponent_code("@ NYK"), "NY")
         self.assertEqual(opponent_code("vs. GSW"), "GS")
