@@ -53,7 +53,7 @@ jobs:
           parser.feed(html)
           assert parser.parts, "No inline JavaScript found."
           Path("/tmp/dashboard-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
-          assert 'class="roster-team"' in html and '<details class="roster-team">' in html, "Collapsible team groups are missing."
+          assert 'class="roster-team"' in html and '<details class="roster-team"' in html, "Collapsible team groups are missing."
           assert 'id="expandTeams"' in html and 'id="collapseTeams"' in html, "Expand/collapse controls are missing."
           assert 'id="rosterSearch"' in html and 'id="rosterPosition"' in html, "Roster search or position filter is missing."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
