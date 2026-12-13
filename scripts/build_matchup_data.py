@@ -22,7 +22,7 @@ METRICS = ("PTS", "REB", "AST", "TPM", "TPA", "STL", "BLK", "TO")
 
 
 def opponent_code(value):
-    match = re.search(r"(?:vs\.?|@)\s*([A-Z]{2,4})", str(value or "").upper())
+    match = re.search(r"(?:VS\.?|@)\s*([A-Z]{2,4})", str(value or "").upper())
     if not match:
         return None
     code = match.group(1)
