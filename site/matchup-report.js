@@ -220,6 +220,7 @@
     } catch(e) { renderReport(); }
   }
   if($("op")) $("op").addEventListener("input",syncMatchupInputs);
+  ["oa","la"].forEach(id=>{if($(id))$(id).addEventListener("input",()=>{$(id).dataset.autoMatchup="false";});});
   if($("st")) $("st").addEventListener("change",()=>{syncMatchupInputs();setTimeout(()=>{if($("log").value.trim())$("go").click();},0);});
   
   if($("reportWindow")) $("reportWindow").addEventListener("change",renderReport);
