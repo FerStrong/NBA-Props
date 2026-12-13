@@ -48,6 +48,9 @@ jobs:
         run: python update_stats.py
 
 
+      - name: Build opponent defensive matchup data
+        run: python scripts/build_matchup_data.py
+
       - name: Generate current NBA team and position metadata
         run: python scripts/generate_league_players.py
 
