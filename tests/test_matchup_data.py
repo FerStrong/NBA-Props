@@ -1,6 +1,9 @@
+import json
+import tempfile
 import unittest
 from datetime import date
-from scripts.build_matchup_data import build, opponent_code, parse_summary
+from pathlib import Path
+from scripts.build_matchup_data import build, opponent_code, parse_summary, sync_boxscore_cache
 from update_stats import in_season
 
 
@@ -10,6 +13,20 @@ class MatchupDataTests(unittest.TestCase):
         self.assertTrue(in_season(date(2026, 10, 21), 2026))
         self.assertTrue(in_season(date(2027, 4, 17), 2026))
         self.assertFalse(in_season(date(2027, 8, 1), 2026))
+
+    def test_sync_boxscore_cache_prunes_events_not_in_current_player_logs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache_path = Path(directory) / "boxscores.json"
+            cache_path.write_text(json.dumps({
+                "current-game": {"teams": {"BOS": {"players": 10}}},
+                "old-season-game": {"teams": {"NY": {"players": 10}}},
+            }), encoding="utf-8")
+            players = [{"G": [{"eid": "current-game"}]}]
+            cache, failures = sync_boxscore_cache(players, cache_path)
+            self.assertEqual(set(cache), {"current-game"})
+            saved = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(set(saved), {"current-game"})
+            self.assertEqual(failures, [])
 
     def test_team_aliases(self):
         self.assertEqual(opponent_code("@ NYK"), "NY")
