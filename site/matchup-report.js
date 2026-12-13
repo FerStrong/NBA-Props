@@ -10,7 +10,20 @@
   let players = [];
   let predictions = [];
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const teamCode = (v) => { const c=String(v||"").replace(/^(vs\.?|@)\s*/i,"").trim().toUpperCase(); return ALIASES[c] || c; };
+  const TEAM_NAMES = {
+    "atlanta hawks":"ATL","boston celtics":"BOS","brooklyn nets":"BKN","charlotte hornets":"CHA",
+    "chicago bulls":"CHI","cleveland cavaliers":"CLE","dallas mavericks":"DAL","denver nuggets":"DEN",
+    "detroit pistons":"DET","golden state warriors":"GS","houston rockets":"HOU","indiana pacers":"IND",
+    "los angeles clippers":"LAC","la clippers":"LAC","los angeles lakers":"LAL","la lakers":"LAL",
+    "memphis grizzlies":"MEM","miami heat":"MIA","milwaukee bucks":"MIL","minnesota timberwolves":"MIN",
+    "new orleans pelicans":"NO","new york knicks":"NY","oklahoma city thunder":"OKC","orlando magic":"ORL",
+    "philadelphia 76ers":"PHI","phoenix suns":"PHX","portland trail blazers":"POR","sacramento kings":"SAC",
+    "san antonio spurs":"SA","toronto raptors":"TOR","utah jazz":"UTAH","washington wizards":"WSH"
+  };
+  const teamCode = (v) => {
+    const c=String(v||"").replace(/^(vs\.?|@)\s*/i,"").trim().toUpperCase();
+    return ALIASES[c] || TEAM_NAMES[c.toLowerCase()] || c;
+  };
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const gameKey = (g) => g ? [g.d,g.o,g.r].join("|") : "";
   const sumMetrics = (obj, keys) => keys.reduce((n,k)=>n+(Number(obj && obj[k])||0),0);
@@ -32,10 +45,16 @@
   function syncMatchupInputs() {
     if(!defense || !$("op") || !$("st")) return;
     const m=matchupFor($("op").value,$("st").value);
-    if(!m) return;
+    if(!m) {
+      if($("oa").dataset.autoMatchup==="true") $("oa").value="";
+      if($("la").dataset.autoMatchup==="true") $("la").value="";
+      $("oa").dataset.autoMatchup="false"; $("la").dataset.autoMatchup="false";
+      return;
+    }
     const ratio=m.threes?((m.allowed/m.league)+(m.threes.attempts/m.threes.attemptsLeague))/2:(m.allowed/m.league);
     $("oa").value=(ratio*m.league).toFixed(2);
     $("la").value=m.league.toFixed(2);
+    $("oa").dataset.autoMatchup="true"; $("la").dataset.autoMatchup="true";
   }
   function renderMatchup() {
     const root=$("out"), section=root && root.querySelector(":scope > section");
@@ -53,10 +72,12 @@
       html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
       html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' logged players per game</small></div>';
       if(m.threes) {
-        html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
-        html+='<div class="matchup-stat"><small>3-point makes allowed</small><strong>'+m.threes.makes.toFixed(1)+'/game · #'+m.threes.makesRank+'</strong></div>';
+        html+='<div class="matchup-stat"><small>3-point attempts allowed</small><strong>'+m.threes.attempts.toFixed(1)+'/game · #'+m.threes.attemptsRank+' of '+m.total+'</strong><small>League '+m.threes.attemptsLeague.toFixed(1)+'</small></div>';
+        html+='<div class="matchup-stat"><small>3-point makes allowed</small><strong>'+m.threes.makes.toFixed(1)+'/game · #'+m.threes.makesRank+' of '+m.total+'</strong></div>';
+      } else if(stat==="3PM") {
+        html+='<p class="note">3-point attempt data is not available in this sample yet; the current matchup rating uses 3-point makes allowed.</p>';
       }
-      html+='</div><p class="note">Matchup is one input, not a guarantee. Defensive averages are aggregated from tracked player box scores, so coverage can vary.</p>';
+      html+='</div><p class="note">Matchup is one input, not a guarantee. Rankings use full ESPN game boxscores where available, with a tracked-player fallback for missing games.</p>';
       card.innerHTML=html;
     }
     const firstGrid=section.querySelector(".grid");
@@ -115,6 +136,7 @@
       player:name,playerId:player?player.id:slug(name),stat:$("st").value,line:Number($("ln").value),
       side:$("sd").value,projection:projection,probability:probability,
       confidence:values[2]?values[2].textContent:"Unknown",opponent:teamCode($("op").value),
+      matchup:(()=>{const m=matchupFor($("op").value,$("st").value);return m?{label:m.label,rank:m.rank,total:m.total,allowed:m.allowed,league:m.league,games:m.games,coverage:m.coverage,threes:m.threes}:null;})(),
       createdAt:Date.now(),date:new Date().toLocaleDateString("en-CA"),
       lastGameKey:gameKey(player && player.G && player.G[0]),status:"pending",actual:null
     };
@@ -145,6 +167,12 @@
       const g=rows.filter(p=>p.confidence===level&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
       return reportMetric(level,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
     }).join("");
+    const matchupLevels=["Very favorable","Favorable","Neutral","Unfavorable","Very unfavorable","No matchup data"];
+    $("dailyMatchups").innerHTML=matchupLevels.map(level=>{
+      const g=rows.filter(p=>(p.matchup&&p.matchup.label||"No matchup data")===level&&(p.status==="hit"||p.status==="miss"));
+      const h=g.filter(p=>p.status==="hit").length;
+      return reportMetric(level,g.length?Math.round(h/g.length*100)+"%":"—",g.length?h+"/"+g.length+" hits":"No graded picks");
+    }).join("");
     const playerNames=[...new Set(rows.map(p=>p.player))];
     $("dailyPlayers").innerHTML=playerNames.length?playerNames.map(name=>{
       const g=rows.filter(p=>p.player===name&&(p.status==="hit"||p.status==="miss")),h=g.filter(p=>p.status==="hit").length;
@@ -161,16 +189,16 @@
       const acc=h+m?Math.round(h/(h+m)*100)+"% accuracy":"Awaiting results";
       return '<div class="report-day"><h3>'+esc(day)+' · '+h+'–'+m+(p?' · '+p+' pushes':'')+' · '+acc+'</h3><p class="note">'+list.length+' predictions · '+list.filter(x=>x.status==="pending").length+' pending</p></div>';
     }).join(""):'<p class="report-empty">No saved predictions in this period yet.</p>';
-    $("dailyTable").innerHTML='<tr><th>Player</th><th>Matchup</th><th>Prop</th><th>Projection</th><th>Probability</th><th>Actual</th><th>Result</th></tr>'+rows.map(p=>{
+    $("dailyTable").innerHTML='<tr><th>Player</th><th>Opponent</th><th>Matchup advantage</th><th>Prop</th><th>Projection</th><th>Probability</th><th>Actual</th><th>Result</th></tr>'+rows.map(p=>{
       const result=p.status==="pending"?"Pending":p.status==="void"?"Void":p.status.toUpperCase();
       const actual=p.status==="pending"?'<input type="number" step="0.5" data-prediction="'+esc(p.id)+'" placeholder="Pending" style="width:86px" aria-label="Actual result for '+esc(p.player)+'">':(p.actual??"—");
-      return '<tr><td>'+esc(p.player)+'</td><td>'+esc(p.opponent||"—")+'</td><td>'+esc(p.side+" "+p.line+" "+p.stat)+'</td><td>'+Number(p.projection).toFixed(1)+'</td><td>'+Math.round(p.probability*100)+'%</td><td>'+actual+'</td><td><span class="report-tag '+esc(p.status)+'">'+result+'</span></td></tr>';
-    }).join("")||'<tr><td colspan="7">No predictions saved yet.</td></tr>';
+      return '<tr><td>'+esc(p.player)+'</td><td>'+esc(p.opponent||"—")+'</td><td>'+esc(p.matchup&&p.matchup.label||"Not available")+'</td><td>'+esc(p.side+" "+p.line+" "+p.stat)+'</td><td>'+Number(p.projection).toFixed(1)+'</td><td>'+Math.round(p.probability*100)+'%</td><td>'+actual+'</td><td><span class="report-tag '+esc(p.status)+'">'+result+'</span></td></tr>';
+    }).join("")||'<tr><td colspan="8">No predictions saved yet.</td></tr>';
     $("dailyTable").querySelectorAll("input[data-prediction]").forEach(input=>input.addEventListener("change",()=>{
       if(input.value==="")return;const p=predictions.find(x=>x.id===input.dataset.prediction);if(!p)return;
       p.actual=Number(input.value);p.status=p.actual===Number(p.line)?"push":((p.actual>Number(p.line))===(p.side==="Over")?"hit":"miss");p.manual=true;p.gradedAt=Date.now();writeStore();input.blur();renderReport();
     }));
-    $("dailyReportNote").textContent="Saved in this browser · "+predictions.length+" total predictions · game logs refresh daily.";
+    $("dailyReportNote").textContent="Saved in this browser · "+predictions.length+" total predictions · export a backup to move or preserve your history.";
   }
   function attachSaveButton() {
     const button=$("out") && $("out").querySelector("#sv");
@@ -195,6 +223,23 @@
   if($("st")) $("st").addEventListener("change",()=>{syncMatchupInputs();setTimeout(()=>{if($("log").value.trim())$("go").click();},0);});
   
   if($("reportWindow")) $("reportWindow").addEventListener("change",renderReport);
+  if($("exportPredictions")) $("exportPredictions").addEventListener("click",()=>{
+    const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),predictions},null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=url;link.download="nba-props-predictions-backup.json";link.click();URL.revokeObjectURL(url);
+  });
+  if($("importPredictions")) $("importPredictions").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0];if(!file)return;
+    try {
+      const imported=JSON.parse(await file.text()),items=Array.isArray(imported)?imported:imported.predictions;
+      if(!Array.isArray(items)) throw new Error("This file does not contain a prediction history.");
+      const merged=new Map(predictions.map(p=>[p.id,p]));
+      items.forEach(p=>{if(p&&p.id&&p.player&&Number.isFinite(Number(p.line)))merged.set(p.id,p);});
+      predictions=[...merged.values()].sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+      writeStore();renderReport();$("dailyReportNote").textContent="Imported prediction history · "+predictions.length+" total predictions.";
+    } catch(error) {$("dailyReportNote").textContent="Could not import predictions: "+error.message;}
+    event.target.value="";
+  });
   let renderedSection=null;
   const observer=new MutationObserver(()=>{attachSaveButton();const section=$("out")&&$("out").querySelector(":scope > section");if(section&&section!==renderedSection){renderedSection=section;renderMatchup();}});
   if($("out")) observer.observe($("out"),{childList:true,subtree:true});
