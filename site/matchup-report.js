@@ -177,7 +177,7 @@
   if($("st")) $("st").addEventListener("change",syncMatchupInputs);
   if($("go")) $("go").addEventListener("click",()=>setTimeout(renderMatchup,0));
   if($("reportWindow")) $("reportWindow").addEventListener("change",renderReport);
-  const observer=new MutationObserver(()=>{attachSaveButton();if($("out") && $("out").querySelector("section"))renderMatchup();});
+  const observer=new MutationObserver(()=>{attachSaveButton();});
   if($("out")) observer.observe($("out"),{childList:true,subtree:true});
   init();
 })();
