@@ -1281,6 +1281,842 @@
     {
       "name": "Zuby Ejiofor",
       "id": 5106262
+    },
+    {
+      "name": "Adou Thiero",
+      "id": 5060631
+    },
+    {
+      "name": "AJ Johnson",
+      "id": 5170947
+    },
+    {
+      "name": "AK Okereke",
+      "id": 5114350
+    },
+    {
+      "name": "Alex Karaban",
+      "id": 4917149
+    },
+    {
+      "name": "Alex Morales",
+      "id": 4593034
+    },
+    {
+      "name": "Alpha Diallo",
+      "id": 4065813
+    },
+    {
+      "name": "Amari Williams",
+      "id": 4702745
+    },
+    {
+      "name": "Anthony Edwards",
+      "id": 4594268
+    },
+    {
+      "name": "Anthony Gill",
+      "id": 2581184
+    },
+    {
+      "name": "Ariel Hukporti",
+      "id": 4871141
+    },
+    {
+      "name": "Arthur Kaluma",
+      "id": 4433599
+    },
+    {
+      "name": "Asa Newell",
+      "id": 4873201
+    },
+    {
+      "name": "Ben Saraf",
+      "id": 5242502
+    },
+    {
+      "name": "Ben Sheppard",
+      "id": 4433076
+    },
+    {
+      "name": "Ben Simmons",
+      "id": 3907387
+    },
+    {
+      "name": "Bennedict Mathurin",
+      "id": 4683634
+    },
+    {
+      "name": "Blake Wesley",
+      "id": 4683935
+    },
+    {
+      "name": "Bogoljub Markovic",
+      "id": 5214989
+    },
+    {
+      "name": "Bradley Beal",
+      "id": 6580
+    },
+    {
+      "name": "Brandon Ingram",
+      "id": 3913176
+    },
+    {
+      "name": "Bronny James",
+      "id": 4683774
+    },
+    {
+      "name": "Bruce Thornton",
+      "id": 5105837
+    },
+    {
+      "name": "Bryce Hopkins",
+      "id": 4565698
+    },
+    {
+      "name": "Bryce McGowens",
+      "id": 4576086
+    },
+    {
+      "name": "Caleb Love",
+      "id": 4433144
+    },
+    {
+      "name": "Caleb Wilson",
+      "id": 5095151
+    },
+    {
+      "name": "Cam Christie",
+      "id": 4845363
+    },
+    {
+      "name": "Cam Thomas",
+      "id": 4432174
+    },
+    {
+      "name": "Cam Whitmore",
+      "id": 5105592
+    },
+    {
+      "name": "Cameron Carr",
+      "id": 5113969
+    },
+    {
+      "name": "Caris LeVert",
+      "id": 2991043
+    },
+    {
+      "name": "Carson Cooper",
+      "id": 5105817
+    },
+    {
+      "name": "Cason Wallace",
+      "id": 4683692
+    },
+    {
+      "name": "Chaz Lanier",
+      "id": 4700852
+    },
+    {
+      "name": "Chet Holmgren",
+      "id": 4433255
+    },
+    {
+      "name": "Chris Cenac Jr.",
+      "id": 5142621
+    },
+    {
+      "name": "Chris Manon",
+      "id": 4702972
+    },
+    {
+      "name": "Chris Youngblood",
+      "id": 4706557
+    },
+    {
+      "name": "Clint Capela",
+      "id": 3102529
+    },
+    {
+      "name": "Cody Williams",
+      "id": 4895758
+    },
+    {
+      "name": "Colin Castleton",
+      "id": 4397204
+    },
+    {
+      "name": "Cormac Ryan",
+      "id": 4397114
+    },
+    {
+      "name": "Dailyn Swain",
+      "id": 4848625
+    },
+    {
+      "name": "Dalton Knecht",
+      "id": 4897943
+    },
+    {
+      "name": "DaRon Holmes II",
+      "id": 4433607
+    },
+    {
+      "name": "David Jones Garcia",
+      "id": 4713010
+    },
+    {
+      "name": "DeAndre Jordan",
+      "id": 3442
+    },
+    {
+      "name": "Dejounte Murray",
+      "id": 3907497
+    },
+    {
+      "name": "Dennis Schroder",
+      "id": 3032979
+    },
+    {
+      "name": "Dereck Lively II",
+      "id": 4683688
+    },
+    {
+      "name": "Devin Carter",
+      "id": 4433188
+    },
+    {
+      "name": "Dillon Mitchell",
+      "id": 5106283
+    },
+    {
+      "name": "Dominick Barlow",
+      "id": 4870562
+    },
+    {
+      "name": "Donte DiVincenzo",
+      "id": 3934673
+    },
+    {
+      "name": "Dorian Finney-Smith",
+      "id": 2578185
+    },
+    {
+      "name": "Drake Powell",
+      "id": 5037873
+    },
+    {
+      "name": "Drew Timme",
+      "id": 4431695
+    },
+    {
+      "name": "Dru Smith",
+      "id": 4066993
+    },
+    {
+      "name": "Duop Reath",
+      "id": 4066268
+    },
+    {
+      "name": "Ebuka Okorie",
+      "id": 5258459
+    },
+    {
+      "name": "Elijah Harkless",
+      "id": 4397449
+    },
+    {
+      "name": "Ernest Udeh Jr.",
+      "id": 5106261
+    },
+    {
+      "name": "Evan Mobley",
+      "id": 4432158
+    },
+    {
+      "name": "Felix Okpara",
+      "id": 5105841
+    },
+    {
+      "name": "Gabe Vincent",
+      "id": 3137259
+    },
+    {
+      "name": "Gary Trent Jr.",
+      "id": 4277843
+    },
+    {
+      "name": "GG Jackson",
+      "id": 5105550
+    },
+    {
+      "name": "Grant Nelson",
+      "id": 4702670
+    },
+    {
+      "name": "Grant Williams",
+      "id": 4066218
+    },
+    {
+      "name": "Hannes Steinbach",
+      "id": 5281370
+    },
+    {
+      "name": "Harrison Ingram",
+      "id": 4433618
+    },
+    {
+      "name": "Henri Veesaar",
+      "id": 5105571
+    },
+    {
+      "name": "Isaac Jones",
+      "id": 5107818
+    },
+    {
+      "name": "Isaiah Evans",
+      "id": 5061585
+    },
+    {
+      "name": "Isaiah Joe",
+      "id": 4395702
+    },
+    {
+      "name": "Izaiyah Nelson",
+      "id": 5107251
+    },
+    {
+      "name": "Ja Morant",
+      "id": 4279888
+    },
+    {
+      "name": "Ja'Kobi Gillespie",
+      "id": 5107968
+    },
+    {
+      "name": "Jaden Akins",
+      "id": 4683730
+    },
+    {
+      "name": "Jaden Bradley",
+      "id": 4432737
+    },
+    {
+      "name": "Jaden Hardy",
+      "id": 4868423
+    },
+    {
+      "name": "Jae'Sean Tate",
+      "id": 3136777
+    },
+    {
+      "name": "Jahmai Mashack",
+      "id": 4683934
+    },
+    {
+      "name": "Jalen Duren",
+      "id": 4433621
+    },
+    {
+      "name": "Jalen Pickett",
+      "id": 4398390
+    },
+    {
+      "name": "Jalen Williams",
+      "id": 4593803
+    },
+    {
+      "name": "Jalen Wilson",
+      "id": 4431714
+    },
+    {
+      "name": "Jamaree Bouyea",
+      "id": 4280245
+    },
+    {
+      "name": "James Wiseman",
+      "id": 4432808
+    },
+    {
+      "name": "Jamir Watkins",
+      "id": 4606840
+    },
+    {
+      "name": "Jaren Jackson Jr.",
+      "id": 4277961
+    },
+    {
+      "name": "Jaron Pierre Jr.",
+      "id": 4703115
+    },
+    {
+      "name": "Jayden Quaintance",
+      "id": 5101845
+    },
+    {
+      "name": "Jaylen Clark",
+      "id": 4432247
+    },
+    {
+      "name": "Jaylin Sellers",
+      "id": 4898010
+    },
+    {
+      "name": "Jaylin Williams",
+      "id": 4432823
+    },
+    {
+      "name": "Jayson Kent",
+      "id": 4703889
+    },
+    {
+      "name": "Jericho Sims",
+      "id": 4277922
+    },
+    {
+      "name": "Jett Howard",
+      "id": 5105806
+    },
+    {
+      "name": "Jimmy Butler III",
+      "id": 6430
+    },
+    {
+      "name": "Jock Landale",
+      "id": 3146557
+    },
+    {
+      "name": "John Tonje",
+      "id": 4593043
+    },
+    {
+      "name": "John Ukomadu",
+      "id": 5106708
+    },
+    {
+      "name": "Johni Broome",
+      "id": 4433569
+    },
+    {
+      "name": "Johnny Furphy",
+      "id": 5157066
+    },
+    {
+      "name": "Jonas Aidoo",
+      "id": 4684682
+    },
+    {
+      "name": "Jonathan Isaac",
+      "id": 4065654
+    },
+    {
+      "name": "Jonathan Mogbo",
+      "id": 5107897
+    },
+    {
+      "name": "Jordan Clarkson",
+      "id": 2528426
+    },
+    {
+      "name": "Jordan Miller",
+      "id": 4396818
+    },
+    {
+      "name": "Josh Dix",
+      "id": 5105800
+    },
+    {
+      "name": "Joshua Jefferson",
+      "id": 4870564
+    },
+    {
+      "name": "Julian Phillips",
+      "id": 5105553
+    },
+    {
+      "name": "Julian Reese",
+      "id": 4683742
+    },
+    {
+      "name": "Julian Strawther",
+      "id": 4432181
+    },
+    {
+      "name": "Justin Champagnie",
+      "id": 4432907
+    },
+    {
+      "name": "Justin Edwards",
+      "id": 4711297
+    },
+    {
+      "name": "Jusuf Nurkic",
+      "id": 3102530
+    },
+    {
+      "name": "Kam Jones",
+      "id": 4697268
+    },
+    {
+      "name": "Karim Lopez",
+      "id": 5231919
+    },
+    {
+      "name": "Kawhi Leonard",
+      "id": 6450
+    },
+    {
+      "name": "Keshad Johnson",
+      "id": 4431786
+    },
+    {
+      "name": "Kevin McCullar Jr.",
+      "id": 4411057
+    },
+    {
+      "name": "Kevin Porter Jr.",
+      "id": 4397140
+    },
+    {
+      "name": "Kevon Looney",
+      "id": 3155535
+    },
+    {
+      "name": "Khalifa Diop",
+      "id": 4997530
+    },
+    {
+      "name": "Koa Peat",
+      "id": 5041953
+    },
+    {
+      "name": "Kobe Brown",
+      "id": 4431752
+    },
+    {
+      "name": "Kobe Bufkin",
+      "id": 4683736
+    },
+    {
+      "name": "Kon Knueppel",
+      "id": 5061575
+    },
+    {
+      "name": "Kristaps Porzingis",
+      "id": 3102531
+    },
+    {
+      "name": "Kylan Boswell",
+      "id": 4684269
+    },
+    {
+      "name": "Kyle Anderson",
+      "id": 2993874
+    },
+    {
+      "name": "Lauri Markkanen",
+      "id": 4066336
+    },
+    {
+      "name": "Lawson Lovering",
+      "id": 4596528
+    },
+    {
+      "name": "Liam McNeeley",
+      "id": 5239590
+    },
+    {
+      "name": "Malachi Smith",
+      "id": 4397784
+    },
+    {
+      "name": "Malevy Leons",
+      "id": 4897449
+    },
+    {
+      "name": "Malik Dia",
+      "id": 4712862
+    },
+    {
+      "name": "Maliq Brown",
+      "id": 5105337
+    },
+    {
+      "name": "Marcus Sasser",
+      "id": 4432107
+    },
+    {
+      "name": "Mark Williams",
+      "id": 4701232
+    },
+    {
+      "name": "Maxime Raynaud",
+      "id": 4898371
+    },
+    {
+      "name": "Michael Ajayi",
+      "id": 5176517
+    },
+    {
+      "name": "Mike Conley",
+      "id": 3195
+    },
+    {
+      "name": "Mohamed Diawara",
+      "id": 5289900
+    },
+    {
+      "name": "Moses Moody",
+      "id": 4432171
+    },
+    {
+      "name": "Mouhamed Gueye",
+      "id": 4712863
+    },
+    {
+      "name": "Moussa Cisse",
+      "id": 4701208
+    },
+    {
+      "name": "Nae'Qwan Tomlin",
+      "id": 5106268
+    },
+    {
+      "name": "Nate Bittle",
+      "id": 4432586
+    },
+    {
+      "name": "Nic Claxton",
+      "id": 4278067
+    },
+    {
+      "name": "Nick Martinelli",
+      "id": 5105832
+    },
+    {
+      "name": "Nick Richards",
+      "id": 4278076
+    },
+    {
+      "name": "Nikola Topic",
+      "id": 5159925
+    },
+    {
+      "name": "Noah Penda",
+      "id": 5214637
+    },
+    {
+      "name": "Norchad Omier",
+      "id": 4702134
+    },
+    {
+      "name": "Orlando Robinson",
+      "id": 4593049
+    },
+    {
+      "name": "Oscar Tshiebwe",
+      "id": 4432827
+    },
+    {
+      "name": "Pacome Dadiet",
+      "id": 5211983
+    },
+    {
+      "name": "Paolo Banchero",
+      "id": 4432573
+    },
+    {
+      "name": "Pat Spencer",
+      "id": 4592714
+    },
+    {
+      "name": "Pete Nance",
+      "id": 4397233
+    },
+    {
+      "name": "PJ Hall",
+      "id": 4701225
+    },
+    {
+      "name": "Quadir Copeland",
+      "id": 4683860
+    },
+    {
+      "name": "Rafael Castro",
+      "id": 4684443
+    },
+    {
+      "name": "Rasheer Fleming",
+      "id": 5105977
+    },
+    {
+      "name": "Rayan Rupert",
+      "id": 5099752
+    },
+    {
+      "name": "RayJ Dennis",
+      "id": 4431941
+    },
+    {
+      "name": "Richie Saunders",
+      "id": 5105462
+    },
+    {
+      "name": "Rocco Zikarsky",
+      "id": 5157587
+    },
+    {
+      "name": "Ron Harper Jr.",
+      "id": 4397251
+    },
+    {
+      "name": "Ryan Nembhard",
+      "id": 4433629
+    },
+    {
+      "name": "Scotty Pippen Jr.",
+      "id": 4431785
+    },
+    {
+      "name": "Sean Pedulla",
+      "id": 4709131
+    },
+    {
+      "name": "Sergio de Larrea",
+      "id": 5279129
+    },
+    {
+      "name": "Shaedon Sharpe",
+      "id": 4914336
+    },
+    {
+      "name": "Simone Fontecchio",
+      "id": 3899664
+    },
+    {
+      "name": "Spencer Jones",
+      "id": 4592427
+    },
+    {
+      "name": "Stephen Curry",
+      "id": 3975
+    },
+    {
+      "name": "Steven Adams",
+      "id": 2991235
+    },
+    {
+      "name": "T.J. McConnell",
+      "id": 2530530
+    },
+    {
+      "name": "Tacko Fall",
+      "id": 3904625
+    },
+    {
+      "name": "Tarik Biberovic",
+      "id": 5148538
+    },
+    {
+      "name": "Tarris Reed Jr.",
+      "id": 5105809
+    },
+    {
+      "name": "Taurean Prince",
+      "id": 2990962
+    },
+    {
+      "name": "Terance Mann",
+      "id": 3907823
+    },
+    {
+      "name": "Thomas Sorber",
+      "id": 5061603
+    },
+    {
+      "name": "Tim Hardaway Jr.",
+      "id": 2528210
+    },
+    {
+      "name": "Tobe Awaka",
+      "id": 5105555
+    },
+    {
+      "name": "Tobi Lawal",
+      "id": 5106040
+    },
+    {
+      "name": "Tobias Harris",
+      "id": 6440
+    },
+    {
+      "name": "Tolu Smith",
+      "id": 4397882
+    },
+    {
+      "name": "Tre Donaldson",
+      "id": 4837356
+    },
+    {
+      "name": "Tre Mann",
+      "id": 4432819
+    },
+    {
+      "name": "Trendon Watford",
+      "id": 4431675
+    },
+    {
+      "name": "Tristan Vukcevic",
+      "id": 4997537
+    },
+    {
+      "name": "Tyler Bilodeau",
+      "id": 5105626
+    },
+    {
+      "name": "Tyler Nickel",
+      "id": 4838721
+    },
+    {
+      "name": "Tyrese Haliburton",
+      "id": 4396993
+    },
+    {
+      "name": "Ugonna Onyenso",
+      "id": 5037878
+    },
+    {
+      "name": "Vit Krejci",
+      "id": 4578893
+    },
+    {
+      "name": "Vladislav Goldin",
+      "id": 4700818
+    },
+    {
+      "name": "Yang Hansen",
+      "id": 5217746
+    },
+    {
+      "name": "Yanic Konan Niederhauser",
+      "id": 5108024
+    },
+    {
+      "name": "Yves Missi",
+      "id": 5061589
+    },
+    {
+      "name": "Zack Austin",
+      "id": 4702099
+    },
+    {
+      "name": "Zeke Nnaji",
+      "id": 4431690
+    },
+    {
+      "name": "Zyon Pullin",
+      "id": 4592979
     }
   ]
 }
