@@ -36,9 +36,9 @@ BALLDONTLIE is an official data service (about $9.99/month for game stats). To u
 
 ## Matchup advantage and daily report
 
-- The daily updater builds opponent allowed-per-game averages from saved player box scores. The analyzer compares the selected prop category with the opponent and league averages; 3-point analysis includes both 3PA and 3PM allowed. Matchup ranks include sample coverage and should be treated as context, not certainty.
-- Save a projection before the game to add it to the daily performance report. Once the player's next game appears in the refreshed logs, the report grades it as a hit, miss, push, or void. You can also enter an actual result manually.
-- Saved predictions currently live in this browser's local storage, so they persist on the same browser/device but do not sync to other devices or browsers.
+- The daily updater builds opponent allowed-per-game averages from ESPN full-game boxscores, including both 3-point attempts (3PA) and makes (3PM). Boxscores are cached in the repository, so later updates only need to fetch new games. Tracked player logs fill in when a full summary is unavailable. Matchup ranks include sample coverage and should be treated as context, not certainty.
+- Save a projection before the game to add it to the daily performance report. Once the player's next game appears in the refreshed logs, the report grades it as a hit, miss, push, or void. You can also enter an actual result manually. The report breaks accuracy down by stat, confidence, player, and matchup advantage.
+- Saved predictions live in this browser's local storage. Use Export report data and Import report data to back up or move the history; it does not automatically sync across browsers or devices.
 
 The free ESPN source remains unofficial and may change; matchup data is an estimate from tracked players' box scores, not an official team-defense feed.
 Test locally: `python update_stats.py`, then `python -m http.server -d site` and open the page.
