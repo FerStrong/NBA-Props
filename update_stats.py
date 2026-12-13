@@ -188,10 +188,15 @@ def espn_games(pid):
                 day = et_date(meta["gameDate"])
                 opp = (meta.get("opponent") or {}).get("abbreviation", "?")
                 res = f"{meta.get('gameResult', '')} {meta.get('score', '')}".strip()
+                three = str(s[ix["3PT"]]).strip()
+                three_match = re.match(r"^(\\d+)\\s*[-/]\\s*(\\d+)", three)
+                tpm = int(three_match.group(1)) if three_match else (int(float(three)) if three.replace(".", "", 1).isdigit() else 0)
+                tpa = int(three_match.group(2)) if three_match else None
                 out[ev["eventId"]] = ((day.isoformat(), str(ev["eventId"])), {
+                    "eid": str(ev["eventId"]),
                     "d": f"{day:%a} {day.month}/{day.day}", "o": f"{meta.get('atVs', 'vs')} {opp}", "r": res,
                     "min": num("MIN"), "PTS": num("PTS"), "REB": num("REB"), "AST": num("AST"),
-                    "TPM": int(str(s[ix["3PT"]]).split("-")[0] or 0), "TPA": int(str(s[ix["3PT"]]).split("-")[1]) if len(str(s[ix["3PT"]]).split("-")) > 1 and str(s[ix["3PT"]]).split("-")[1].isdigit() else 0, "STL": num("STL"), "BLK": num("BLK"), "TO": num("TO")})
+                    "TPM": tpm, "TPA": tpa, "STL": num("STL"), "BLK": num("BLK"), "TO": num("TO")})
     return sorted(out.values(), key=lambda x: x[0], reverse=True)
 
 
