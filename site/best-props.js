@@ -1,0 +1,116 @@
+/* Compact cross-team Best Props Finder. Uses the same recency weighting and matchup adjustment as the player analyzer. */
+(() => {
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const STATS={
+  PTS:{label:"Points",keys:["PTS"]},REB:{label:"Rebounds",keys:["REB"]},AST:{label:"Assists",keys:["AST"]},
+  "3PM":{label:"Three-pointers",keys:["TPM","TPA"]},STL:{label:"Steals",keys:["STL"]},BLK:{label:"Blocks",keys:["BLK"]},TO:{label:"Turnovers",keys:["TO"]},
+  PRA:{label:"Points + rebounds + assists",keys:["PTS","REB","AST"]},PR:{label:"Points + rebounds",keys:["PTS","REB"]},
+  PA:{label:"Points + assists",keys:["PTS","AST"]},RA:{label:"Rebounds + assists",keys:["REB","AST"]}
+ };
+ const ALIASES={UTA:"UTAH",NYK:"NY",GSW:"GS",SAS:"SA",NOP:"NO",WAS:"WSH",PHO:"PHX",BRK:"BKN",CHO:"CHA"};
+ const norm=s=>ALIASES[String(s||"").toUpperCase()]||String(s||"").toUpperCase();
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+ const metric=(g,stat)=>stat==="3PM"?Number(g.TPM)||0:STATS[stat].keys.reduce((a,k)=>a+(Number(g[k])||0),0);
+ const weighted=values=>{let total=0,w=0;values.forEach((v,i)=>{const q=Math.pow(.94,i);total+=v*q;w+=q});return w?total/w:0};
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const pct=x=>Math.round(x*100)+"%";
+ let players=[],roster=[],defense=null,side="Both",ready=false;
+ function initFilters(){
+  const teams=[...new Set(roster.map(p=>p.teamAbbr).filter(Boolean))].sort();
+  $("bpf-teams").innerHTML=teams.map(ab=>{const p=roster.find(x=>x.teamAbbr===ab);return '<label><input type="checkbox" value="'+esc(ab)+'" checked> '+esc(p.teamName||ab)+'</label>'}).join("");
+  $("bpf-opponent").innerHTML='<option value="">No matchup adjustment</option>'+teams.map(ab=>{const p=roster.find(x=>x.teamAbbr===ab);return '<option value="'+esc(ab)+'">'+esc(p.teamName||ab)+'</option>'}).join("");
+  $("bpf-stats").innerHTML=Object.entries(STATS).map(([k,v])=>'<label><input type="checkbox" value="'+k+'" checked> '+esc(k)+'</label>').join("");
+  $("bpf-team-summary").textContent="All "+teams.length+" teams";
+  $("bpf-teams").addEventListener("change",()=>{const checked=$("bpf-teams").querySelectorAll("input:checked").length;$("bpf-team-summary").textContent=checked===teams.length?"All "+teams.length+" teams":checked+" team"+(checked===1?"":"s")+" selected";});
+  $("bpf-all").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=true);$("bpf-team-summary").textContent="All "+teams.length+" teams";};
+  $("bpf-clear").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=false);$("bpf-team-summary").textContent="No teams selected";};
+  $("bpf-team-menu").addEventListener("toggle",()=>{if($("bpf-team-menu").open){const close=e=>{if(!e.target.closest("#bpf-team-menu")){$("bpf-team-menu").open=false;document.removeEventListener("click",close)}};setTimeout(()=>document.addEventListener("click",close),0)}});
+  $("bpf-segment").querySelectorAll("button").forEach(b=>b.onclick=()=>{side=b.dataset.side;$("bpf-segment").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));run()});
+  ["bpf-run","bpf-target","bpf-min","bpf-opponent","bpf-limit"].forEach(id=>$(id).addEventListener(id==="bpf-run"?"click":"change",run));
+  $("bpf-stats").addEventListener("change",run);
+  $("bpf-teams").addEventListener("change",run);
+  ready=true;run();
+ }
+ function matchupFactor(stat,opp){
+  if(!opp||!defense?.teams?.[opp]||!defense?.league_average)return {factor:1,label:"No matchup adjustment",detail:"No opponent selected"};
+  const team=defense.teams[opp],league=defense.league_average,keys=STATS[stat].keys;
+  if(stat==="3PM"){
+   const makeRatio=team.TPM/league.TPM,attemptRatio=team.TPA/league.TPA,ratio=(makeRatio+attemptRatio)/2;
+   return {factor:1+.5*(ratio-1),label:ratio>1.06?"Favorable":ratio<.94?"Unfavorable":"Neutral",detail:"Opponent allows "+team.TPM.toFixed(1)+" threes and "+team.TPA.toFixed(1)+" attempts per game"};
+  }
+  const ratio=keys.reduce((a,k)=>a+(team[k]/league[k]),0)/keys.length;
+  return {factor:1+.5*(ratio-1),label:ratio>1.06?"Favorable":ratio<.94?"Unfavorable":"Neutral",detail:"Opponent allows "+keys.map(k=>team[k].toFixed(1)+" "+k).join(" / ")+" per game"};
+ }
+ function analyze(player,stat,opponent,target,minGames){
+  const raw=Array.isArray(player.G)?player.G:[],games=raw.filter(g=>Number(g.min)>0&&Number.isFinite(metric(g,stat)));
+  if(games.length<minGames)return [];
+  const values=games.map(g=>metric(g,stat)),factor=matchupFactor(stat,opponent),minuteAvg=weighted(games.map(g=>Number(g.min)||0));
+  const projection=weighted(values)*factor.factor;
+  if(!Number.isFinite(projection)||projection<=0)return [];
+  const last=values.slice(0,Math.min(10,values.length)),recent=last.length>=5?last:values;
+  const candidates=[];
+  const max=Math.max(...values)*factor.factor,limit=Math.min(150,Math.ceil(max+5));
+  for(const over of [true,false]){
+   if(side!=="Both"&&((side==="Over")!==over))continue;
+   let best=null;
+   for(let half=1;half<=limit*2;half++){
+    const line=half/2;
+    const weightedHits=values.reduce((sum,v,i)=>sum+(over?(v*factor.factor>line):(v*factor.factor<line))*Math.pow(.94,i),0);
+    const weightedDecisions=values.reduce((sum,v,i)=>sum+((v*factor.factor===line)?0:Math.pow(.94,i)),0);
+    const probability=weightedDecisions?weightedHits/weightedDecisions:0;
+    const recentDecisions=recent.filter(v=>v*factor.factor!==line);
+    const recentHits=recentDecisions.filter(v=>over?v*factor.factor>line:v*factor.factor<line).length;
+    const recentRate=recentDecisions.length?recentHits/recentDecisions.length:0;
+    if(probability>=target&&recentRate>=target) {best={line,probability,recentRate};break;}
+   }
+   if(!best)continue;
+   let streak=0;for(const v of values){if(over?v*factor.factor>best.line:v*factor.factor<best.line)streak++;else break;}
+   const seasonDecisions=values.filter(v=>v*factor.factor!==best.line);
+   const seasonHits=seasonDecisions.filter(v=>over?v*factor.factor>best.line:v*factor.factor<best.line).length;
+   const last5=values.slice(0,5).filter(v=>v*factor.factor!==best.line);
+   const last5Hits=last5.filter(v=>over?v*factor.factor>best.line:v*factor.factor<best.line).length;
+   const seasonRate=seasonDecisions.length?seasonHits/seasonDecisions.length:0;
+   const confidence=games.length>=20&&best.probability>=.78?"High":games.length>=12?"Moderate":"Low";
+   candidates.push({player,stat,over,line:best.line,probability:best.probability,recentRate:best.recentRate,seasonRate,streak,projection,seasonAvg:avg(values),last5Avg:avg(values.slice(0,5)),last10Avg:avg(values.slice(0,10)),last5Rate:last5.length?last5Hits/last5.length:0,games:games.length,minutes:minuteAvg,matchup:factor,confidence});
+  }
+  return candidates;
+ }
+ function render(list,selectedTeams){
+  $("bpf-count").textContent=players.length+" players with game logs";
+  $("bpf-result-title").textContent=list.length+" model picks";
+  $("bpf-result-sub").textContent=(selectedTeams.length===roster.length?"All teams":selectedTeams.length+" selected teams")+" · highest estimated probabilities first";
+  if(!list.length){$("bpf-results").innerHTML='<div class="bpf-empty">No picks meet those filters right now. Try a lower target probability, fewer minimum games, or more teams.</div>';return;}
+  $("bpf-results").innerHTML=list.map((r,i)=>{
+   const name=esc(r.player.name),team=esc(r.player.teamName||r.player.teamAbbr||"NBA"),dir=r.over?"Over":"Under";
+   const matchup=r.matchup.label;
+   return '<details class="bpf-pick"><summary><span class="bpf-player"><strong>'+name+'</strong><small>'+team+' · '+r.games+' games</small></span><span class="bpf-line">'+dir+' '+r.line+' '+r.stat+'</span><span class="bpf-prob">'+pct(r.probability)+'</span><span class="bpf-chip">'+r.confidence+' confidence</span></summary><div class="bpf-detail"><span>Projection <b>'+r.projection.toFixed(1)+'</b></span><span>Last 5 avg <b>'+r.last5Avg.toFixed(1)+'</b></span><span>Last 10 avg <b>'+r.last10Avg.toFixed(1)+'</b></span><span>Season hit rate <b>'+pct(r.seasonRate)+'</b></span><span>Last 10 hit rate <b>'+pct(r.recentRate)+'</b></span><span>Streak <b>'+r.streak+'</b></span><span>Avg minutes <b>'+r.minutes.toFixed(1)+'</b></span><span>Matchup <b>'+esc(matchup)+'</b></span><span>'+esc(r.matchup.detail)+'</span></div></details>';
+  }).join("");
+ }
+ function run(){
+  if(!ready)return;
+  const selectedTeams=[...$("bpf-teams").querySelectorAll("input:checked")].map(x=>x.value);
+  const target=Number($("bpf-target").value),min=Number($("bpf-min").value),opponent=norm($("bpf-opponent").value);
+  const stats=[...$("bpf-stats").querySelectorAll("input:checked")].map(x=>x.value);
+  if(!selectedTeams.length||!stats.length){render([],selectedTeams);return;}
+  const teamSet=new Set(selectedTeams),rosterMap=new Map(roster.map(p=>[String(p.espn_id),p]));
+  const eligible=players.map(p=>({...p,...(rosterMap.get(String(p.espn_id||p.id))||{})})).filter(p=>teamSet.has(p.teamAbbr));
+  let picks=[];
+  eligible.forEach(p=>stats.forEach(stat=>{picks.push(...analyze(p,stat,opponent,target,min));}));
+  picks.sort((a,b)=>b.probability-a.probability||b.recentRate-a.recentRate||b.games-a.games||a.player.name.localeCompare(b.player.name));
+  render(picks.slice(0,Number($("bpf-limit").value)),selectedTeams);
+ }
+ async function load(){
+  try{
+   const [p,r,d]=await Promise.all([
+    fetch("data/players.json",{cache:"no-store"}).then(x=>{if(!x.ok)throw Error("Player stats unavailable");return x.json()}),
+    fetch("data/league_players.json",{cache:"no-store"}).then(x=>{if(!x.ok)throw Error("NBA rosters unavailable");return x.json()}),
+    fetch("data/opponent_defense.json",{cache:"no-store"}).then(x=>x.ok?x.json():null).catch(()=>null)
+   ]);
+   players=p.filter(x=>Array.isArray(x.G)&&x.G.length>0);
+   roster=r;defense=d;
+   initFilters();
+  }catch(e){$("bpf-count").textContent="Could not load";$("bpf-results").innerHTML='<div class="bpf-empty">'+esc(e.message)+'</div>';}
+ }
+ load();
+})();
