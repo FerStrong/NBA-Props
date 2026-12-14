@@ -7,6 +7,7 @@ on:
       - "site/index.html"
       - "site/matchup-report.js"
       - "site/best-props.js"
+      - "site/tabs.js"
       - "update_stats.py"
       - "scripts/**"
       - "tests/**"
@@ -72,6 +73,7 @@ jobs:
           node --check /tmp/dashboard-inline.js
           node --check site/matchup-report.js
           node --check site/best-props.js
+          node --check site/tabs.js
       - name: Test matchup data aggregation
         run: python -m unittest discover -s tests -v
 
@@ -221,6 +223,9 @@ jobs:
                   page = await browser.new_page(viewport={"width": 1440, "height": 1000})
                   page.on("pageerror", lambda error: errors.append(str(error)))
                   await page.goto("http://127.0.0.1:8000", wait_until="domcontentloaded")
+                  await page.locator("#tab-best-props").click()
+                  assert await page.locator("#panel-best-props").is_visible(), "Best Props tab did not open."
+                  assert not await page.locator("#panel-player-stats").is_visible(), "Player Stats panel remained visible after switching tabs."
                   await page.wait_for_function("document.querySelectorAll('#bpf-teams input').length === 30", timeout=30000)
                   await page.wait_for_function("document.querySelectorAll('#bpf-results .bpf-pick').length > 0", timeout=30000)
                   assert "players with game logs" in await page.locator("#bpf-count").inner_text()
