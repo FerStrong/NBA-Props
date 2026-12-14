@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T04:54:40+00:00",
+ "updated": "2026-12-14T05:53:55+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -256,8 +256,8 @@
    "last_game": "Sun 12/6"
   },
   "daeqwon-plowden": {
-   "games": 15,
-   "last_game": "Sun 12/6"
+   "games": 16,
+   "last_game": "Sun 12/13"
   },
   "damian-lillard": {
    "games": 18,
@@ -276,8 +276,8 @@
    "last_game": "Sun 12/13"
   },
   "darius-acuff-jr": {
-   "games": 23,
-   "last_game": "Thu 12/10"
+   "games": 24,
+   "last_game": "Sun 12/13"
   },
   "darius-garland": {
    "games": 24,
@@ -300,8 +300,8 @@
    "last_game": "Tue 12/8"
   },
   "de-andre-hunter": {
-   "games": 21,
-   "last_game": "Thu 12/10"
+   "games": 22,
+   "last_game": "Sun 12/13"
   },
   "de-anthony-melton": {
    "games": 23,
@@ -352,8 +352,8 @@
    "last_game": "Sat 12/12"
   },
   "domantas-sabonis": {
-   "games": 22,
-   "last_game": "Thu 12/10"
+   "games": 23,
+   "last_game": "Sun 12/13"
   },
   "donovan-clingan": {
    "games": 25,
@@ -372,8 +372,8 @@
    "last_game": "Sun 12/13"
   },
   "dylan-cardwell": {
-   "games": 15,
-   "last_game": "Sun 12/6"
+   "games": 16,
+   "last_game": "Sun 12/13"
   },
   "dylan-harper": {
    "games": 20,
@@ -388,8 +388,8 @@
    "last_game": "Sun 12/13"
   },
   "emanuel-sharp": {
-   "games": 23,
-   "last_game": "Thu 12/10"
+   "games": 24,
+   "last_game": "Sun 12/13"
   },
   "franz-wagner": {
    "games": 23,
@@ -508,8 +508,8 @@
    "last_game": "Sat 12/12"
   },
   "jalen-green": {
-   "games": 22,
-   "last_game": "Thu 12/10"
+   "games": 23,
+   "last_game": "Sun 12/13"
   },
   "jalen-johnson": {
    "games": 21,
