@@ -8,6 +8,7 @@
   const STAT_VALUE = { PTS:g=>g.PTS, REB:g=>g.REB, AST:g=>g.AST, "3PM":g=>g.TPM, STL:g=>g.STL, BLK:g=>g.BLK, TO:g=>g.TO, PRA:g=>g.PTS+g.REB+g.AST, PR:g=>g.PTS+g.REB, PA:g=>g.PTS+g.AST, RA:g=>g.REB+g.AST };
   let defense = null;
   let players = [];
+  let roster = [];
   let predictions = [];
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const TEAM_NAMES = {
@@ -27,11 +28,36 @@
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const gameKey = (g) => g ? [g.d,g.o,g.r].join("|") : "";
   const sumMetrics = (obj, keys) => keys.reduce((n,k)=>n+(Number(obj && obj[k])||0),0);
-  function matchupFor(team, stat) {
+  function positionGroup(value) {
+    const p=String(value||"").toUpperCase();
+    if(p.includes("C")) return "C";
+    if(p.includes("F")) return "F";
+    if(p.includes("G")) return "G";
+    return "";
+  }
+  function playerPosition() {
+    const name=String($("pl")&&$("pl").value||"").trim().toLowerCase();
+    const player=roster.find(p=>String(p.name||"").toLowerCase()===name);
+    return player?positionGroup(player.position):"";
+  }
+  function matchupFor(team, stat, position) {
     const code=teamCode(team), item=defense && defense.teams && defense.teams[code], keys=METRICS[stat];
     if(!item || !item.games || !keys) return null;
     const allowed=sumMetrics(item,keys), league=sumMetrics(defense.league_average,keys);
     if(!league) return null;
+    const recentItem=item.recent_10||{}, recentLeague=defense.recent_league_average||{};
+    const recentAllowed=keys.every(k=>Number.isFinite(recentItem[k]))?sumMetrics(recentItem,keys):null;
+    const recentLeagueAllowed=keys.every(k=>Number.isFinite(recentLeague[k]))?sumMetrics(recentLeague,keys):null;
+    const seasonRatio=allowed/league;
+    const recentRatio=recentAllowed!==null&&recentLeagueAllowed>0?recentAllowed/recentLeagueAllowed:null;
+    let ratio=recentRatio===null?seasonRatio:seasonRatio*.65+recentRatio*.35;
+    if(stat==="3PM"&&Number.isFinite(item.TPA)&&Number.isFinite(defense.league_average.TPA)&&defense.league_average.TPA>0){
+      const seasonThreeRatio=((item.TPM/defense.league_average.TPM)+(item.TPA/defense.league_average.TPA))/2;
+      const recentThreeRatio=Number.isFinite(recentItem.TPM)&&Number.isFinite(recentItem.TPA)&&Number.isFinite(recentLeague.TPM)&&Number.isFinite(recentLeague.TPA)&&recentLeague.TPM>0&&recentLeague.TPA>0?((recentItem.TPM/recentLeague.TPM)+(recentItem.TPA/recentLeague.TPA))/2:null;
+      ratio=recentThreeRatio===null?seasonThreeRatio:seasonThreeRatio*.65+recentThreeRatio*.35;
+    }
+    const positionItem=position&&defense.position_defense&&defense.position_defense[code]&&defense.position_defense[code][position];
+    const positionAllowed=positionItem?sumMetrics(positionItem,keys):null;
     const ranked=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>sumMetrics(b[1],keys)-sumMetrics(a[1],keys));
     let rank=ranked.findIndex(([k])=>k===code)+1, total=ranked.length, threes=null;
     if(stat==="3PM" && Number.isFinite(item.TPA) && defense.league_average.TPA) {
@@ -44,7 +70,8 @@
       }
     }
     const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
-    return {team:code,allowed:allowed,league:league,rank:rank,total:total,label:label,games:item.games,coverage:item.coverage_players_per_game,threes:threes};
+    const trend=recentRatio===null?"Unavailable":recentRatio>seasonRatio*1.04?"More production allowed recently":recentRatio<seasonRatio*.96?"Less production allowed recently":"Similar to season average";
+    return {team:code,allowed:allowed,league:league,rank:rank,total:total,label:label,games:item.games,coverage:item.coverage_players_per_game,threes:threes,ratio:ratio,recentAllowed:recentAllowed,recentGames:item.recent_games||0,trend:trend,position:position,positionAllowed:positionAllowed,positionGames:positionItem?positionItem.games:0,positionCoverage:positionItem?positionItem.tracked_players_per_game:0};
   }
   function syncMatchupInputs() {
     if(!defense || !$("op") || !$("st")) return;
@@ -55,7 +82,7 @@
       $("oa").dataset.autoMatchup="false"; $("la").dataset.autoMatchup="false";
       return;
     }
-    const ratio=m.threes?((m.allowed/m.league)+(m.threes.attempts/m.threes.attemptsLeague))/2:(m.allowed/m.league);
+    const ratio=m.ratio;
     $("oa").value=(ratio*m.league).toFixed(2);
     $("la").value=m.league.toFixed(2);
     $("oa").dataset.autoMatchup="true"; $("la").dataset.autoMatchup="true";
@@ -64,7 +91,7 @@
     const root=$("out"), section=root && root.querySelector(":scope > section");
     if(!section) return;
     const prior=$("matchup-insight"); if(prior) prior.remove();
-    const opponent=teamCode($("op").value), stat=$("st").value, m=matchupFor(opponent,stat);
+    const opponent=teamCode($("op").value), stat=$("st").value, position=playerPosition(), m=matchupFor(opponent,stat,position);
     if(!opponent) return;
     const card=document.createElement("div"); card.id="matchup-insight"; card.className="matchup-insight";
     if(!m) {
@@ -73,6 +100,7 @@
       let html='<h2>Matchup advantage · '+esc(opponent)+'</h2><p class="note">'+esc(m.label)+' environment for '+esc(stat)+'. Rank is based on opponent production allowed per game; #1 allows the most. For threes, the rank blends both attempts and makes allowed.</p><div class="matchup-detail">';
       html+='<div class="matchup-stat"><small>Opponent allowed</small><strong>'+m.allowed.toFixed(1)+' '+esc(stat)+'/game</strong></div>';
       html+='<div class="matchup-stat"><small>League average</small><strong>'+m.league.toFixed(1)+'</strong></div>';
+      if(m.recentAllowed!==null) html+='<div class="matchup-stat"><small>Recent allowed · last '+m.recentGames+' games</small><strong>'+m.recentAllowed.toFixed(1)+' '+esc(stat)+'/game</strong><small>'+esc(m.trend)+'</small></div>';
       html+='<div class="matchup-stat"><small>Defensive rank</small><strong class="'+(m.rank<=8?'rating-good':m.rank>=23?'rating-bad':'')+'">#'+m.rank+' of '+m.total+'</strong></div>';
       html+='<div class="matchup-stat"><small>Sample coverage</small><strong>'+m.games+' games</strong><small>~'+m.coverage+' players with minutes per game</small></div>';
       if(m.threes) {
@@ -81,7 +109,8 @@
       } else if(stat==="3PM") {
         html+='<p class="note">3-point attempt data is not available in this sample yet; the current matchup rating uses 3-point makes allowed.</p>';
       }
-      html+='</div><p class="note">Matchup is one input, not a guarantee. Rankings use full ESPN game boxscores where available, with a tracked-player fallback for missing games.</p>';
+      if(m.positionAllowed!==null) html+='<div class="matchup-stat"><small>Vs '+esc(position)+' players · tracked sample</small><strong>'+m.positionAllowed.toFixed(1)+' '+esc(stat)+'/game</strong><small>'+m.positionGames+' games · ~'+m.positionCoverage+' tracked players per game</small></div>';
+      html+='</div><p class="note">Recent form blends into the matchup adjustment. Position splits are supporting context from tracked player logs only and do not independently change the projection.</p><p class="note">Season and recent team defense use ESPN full game boxscores where available. Defensive rank remains season-based; sample coverage is shown above.</p>';
       card.innerHTML=html;
     }
     const firstGrid=section.querySelector(".grid");
@@ -140,7 +169,7 @@
       player:name,playerId:player?player.id:slug(name),stat:$("st").value,line:Number($("ln").value),
       side:$("sd").value,projection:projection,probability:probability,
       confidence:values[2]?values[2].textContent:"Unknown",opponent:teamCode($("op").value),
-      matchup:(()=>{const m=matchupFor($("op").value,$("st").value);return m?{label:m.label,rank:m.rank,total:m.total,allowed:m.allowed,league:m.league,games:m.games,coverage:m.coverage,threes:m.threes}:null;})(),
+      matchup:(()=>{const m=matchupFor($("op").value,$("st").value,playerPosition());return m?{label:m.label,rank:m.rank,total:m.total,allowed:m.allowed,league:m.league,games:m.games,coverage:m.coverage,recentAllowed:m.recentAllowed,recentGames:m.recentGames,trend:m.trend,position:m.position,positionAllowed:m.positionAllowed,positionGames:m.positionGames,threes:m.threes}:null;})(),
       createdAt:Date.now(),date:new Date().toLocaleDateString("en-CA"),
       lastGameKey:gameKey(player && player.G && player.G[0]),status:"pending",actual:null
     };
@@ -216,9 +245,10 @@
     try {
       const results=await Promise.all([
         fetch("data/opponent_defense.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null),
-        fetch("data/players.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[])
+        fetch("data/players.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]),
+        fetch("data/league_players.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[])
       ]);
-      defense=results[0];players=results[1]||[];
+      defense=results[0];players=results[1]||[];roster=results[2]||[];
       gradePending();renderReport();syncMatchupInputs();
       if($("log") && $("log").value.trim()) $("go").click();
     } catch(e) { renderReport(); }
