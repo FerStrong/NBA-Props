@@ -6,6 +6,7 @@ on:
     paths:
       - "site/index.html"
       - "site/matchup-report.js"
+      - "site/best-props.js"
       - "update_stats.py"
       - "scripts/**"
       - "tests/**"
@@ -64,10 +65,13 @@ jobs:
           assert "game-chart" in html and "chart-legend" in html and 'stroke-dasharray="2 5"' in html and 'text-anchor="end"' in html and "var(--hit)" in html, "Dotted green target line or left-side line value is missing."
           assert 'id="daily-report"' in html and 'src="matchup-report.js"' in html, "Daily report or matchup script is missing."
           assert 'id="dailyMatchups"' in html and 'id="exportPredictions"' in html and 'id="importPredictions"' in html, "Matchup accuracy or report backup controls are missing."
+          assert 'id="best-props"' in html and 'src="best-props.js"' in html, "Best Props Finder section or script is missing."
+          assert 'id="bpf-segment"' in html and 'id="bpf-teams"' in html and 'id="bpf-results"' in html, "Best Props Finder controls are incomplete."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
           node --check site/matchup-report.js
+          node --check site/best-props.js
       - name: Test matchup data aggregation
         run: python -m unittest discover -s tests -v
 
@@ -198,5 +202,51 @@ jobs:
                   await browser.close()
               assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
               print(f"Passed browser interaction checks across {total} NBA teams.")
+          asyncio.run(main())
+          PY
+
+      - name: Browser-test Best Props Finder
+        run: |
+          python -m http.server 8000 --directory site >/tmp/nba-props-bpf-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+
+          async def main():
+              errors = []
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch()
+                  page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+                  page.on("pageerror", lambda error: errors.append(str(error)))
+                  await page.goto("http://127.0.0.1:8000", wait_until="domcontentloaded")
+                  await page.wait_for_function("document.querySelectorAll('#bpf-teams input').length === 30", timeout=30000)
+                  await page.wait_for_function("document.querySelectorAll('#bpf-results .bpf-pick').length > 0", timeout=30000)
+                  assert "players with game logs" in await page.locator("#bpf-count").inner_text()
+                  assert await page.locator("#bpf-stats input").count() == 11, "All prop categories should be available."
+                  await page.locator("#bpf-team-menu summary").click()
+                  await page.locator("#bpf-clear").click()
+                  await page.locator('#bpf-teams input[value="BOS"]').check()
+                  assert "1 team selected" in await page.locator("#bpf-team-summary").inner_text()
+                  await page.locator("#bpf-team-menu summary").click()
+                  await page.wait_for_function("document.querySelectorAll('#bpf-results .bpf-pick').length > 0", timeout=30000)
+                  assert "1 selected teams" in await page.locator("#bpf-result-sub").inner_text()
+                  await page.locator('#bpf-segment button[data-side="Over"]').click()
+                  assert await page.locator("#bpf-results .bpf-pick").count() > 0
+                  assert all("Over " in text for text in await page.locator("#bpf-results .bpf-line").all_inner_texts()), "Overs filter returned an under."
+                  await page.locator("#bpf-stats input").uncheck()
+                  await page.locator('#bpf-stats input[value="PTS"]').check()
+                  await page.locator("#bpf-opponent").select_option("BOS")
+                  await page.wait_for_timeout(250)
+                  first = page.locator("#bpf-results .bpf-pick").first
+                  await first.locator("summary").click()
+                  assert await first.locator(".bpf-detail").inner_text(), "Expanded pick should show supporting details."
+                  assert "Matchup" in await first.locator(".bpf-detail").inner_text()
+                  await page.locator('#bpf-segment button[data-side="Under"]').click()
+                  assert all("Under " in text for text in await page.locator("#bpf-results .bpf-line").all_inner_texts()), "Unders filter returned an over."
+                  await browser.close()
+              assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
+              print("Passed Best Props Finder team, direction, category, matchup, and progressive-detail checks.")
           asyncio.run(main())
           PY
