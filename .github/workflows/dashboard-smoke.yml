@@ -65,9 +65,12 @@ jobs:
           assert 'id="teamSearch"' in html and 'id="selectVisibleTeams"' in html, "Searchable multi-team picker is missing."
           assert "game-chart" in html and "chart-legend" in html and 'stroke-dasharray="2 5"' in html and 'text-anchor="end"' in html and "var(--hit)" in html, "Dotted green target line or left-side line value is missing."
           assert 'id="daily-report"' in html and 'src="matchup-report.js"' in html, "Daily report or matchup script is missing."
+          assert 'id="tab-prediction-accuracy"' in html and 'id="panel-prediction-accuracy"' in html, "Prediction Accuracy tab is missing."
+          assert html.index('id="daily-report"') > html.index('id="panel-prediction-accuracy"'), "Daily report was not moved into its own tab."
           assert 'id="dailyMatchups"' in html and 'id="exportPredictions"' in html and 'id="importPredictions"' in html, "Matchup accuracy or report backup controls are missing."
           assert 'id="best-props"' in html and 'src="best-props.js"' in html, "Best Props Finder section or script is missing."
           assert 'id="bpf-segment"' in html and 'id="bpf-teams"' in html and 'id="bpf-results"' in html, "Best Props Finder controls are incomplete."
+          assert 'id="bpf-team-search"' in html and 'id="bpf-select-visible"' in html, "Best Props searchable team picker is missing."
           print(f"Extracted {len(parser.parts)} inline script block(s); dashboard structure checks passed.")
           PY
           node --check /tmp/dashboard-inline.js
@@ -168,6 +171,9 @@ jobs:
                   await page.wait_for_function("document.querySelector('#out #sv') && !document.querySelector('#out #sv').hidden")
                   await page.locator("#out #sv").click()
                   await page.wait_for_function("JSON.parse(localStorage.getItem('nbaPropsDailyPredictionsV1') || '[]').length === 1")
+                  await page.locator("#tab-prediction-accuracy").click()
+                  assert await page.locator("#panel-prediction-accuracy").is_visible(), "Prediction Accuracy tab did not open."
+                  assert not await page.locator("#panel-player-stats").is_visible(), "Player Stats remained visible on Prediction Accuracy tab."
                   await page.locator("#dailyTable input[data-prediction]").fill("1")
                   await page.locator("#dailyTable input[data-prediction]").dispatch_event("change")
                   await page.wait_for_selector("#dailyTable .report-tag.hit")
@@ -197,6 +203,7 @@ jobs:
                       localStorage.setItem("nbaPropsDailyPredictionsV1", JSON.stringify(saved));
                   }""")
                   await page.reload(wait_until="domcontentloaded")
+                  await page.locator("#tab-prediction-accuracy").click()
                   await page.wait_for_function("document.querySelectorAll('#dailyTable .report-tag.hit').length === 2", timeout=15000)
                   assert await page.locator("#dailyConfidence").inner_text(), "Confidence report did not render."
                   assert await page.locator("#dailyPlayers").inner_text(), "Player accuracy report did not render."
@@ -232,6 +239,15 @@ jobs:
                   assert await page.locator("#bpf-stats input").count() == 11, "All prop categories should be available."
                   await page.locator("#bpf-team-menu summary").click()
                   await page.locator("#bpf-clear").click()
+                  await page.locator("#bpf-team-search").fill("Lakers")
+                  assert await page.locator("#bpf-teams label:visible").count() == 1, "Best Props team search did not narrow to the Lakers."
+                  assert "Los Angeles Lakers" in await page.locator("#bpf-teams label:visible").first.inner_text()
+                  await page.locator("#bpf-select-visible").click()
+                  assert "1 team selected" in await page.locator("#bpf-team-summary").inner_text(), "Select visible did not select the searched team."
+                  await page.locator("#bpf-team-search").fill("BOS")
+                  assert await page.locator("#bpf-teams label:visible").count() == 1, "Best Props team search did not match abbreviations."
+                  await page.locator("#bpf-clear").click()
+                  await page.locator("#bpf-team-search").fill("")
                   await page.locator('#bpf-teams input[value="BOS"]').check()
                   assert "1 team selected" in await page.locator("#bpf-team-summary").inner_text()
                   await page.locator("#bpf-target").select_option("0.60")
@@ -252,6 +268,7 @@ jobs:
                   await first.locator("summary").click()
                   assert await first.locator(".bpf-detail").inner_text(), "Expanded pick should show supporting details."
                   assert "Matchup" in await first.locator(".bpf-detail").inner_text()
+                  assert "Season allowed" in await first.locator(".bpf-detail").inner_text() or "recent" in await first.locator(".bpf-detail").inner_text().lower(), "Recent defensive context was not included."
                   await page.locator('#bpf-segment button[data-side="Under"]').click()
                   assert all("Under " in text for text in await page.locator("#bpf-results .bpf-line").all_inner_texts()), "Unders filter returned an over."
                   await page.locator("#bpf-team-menu summary").click()
