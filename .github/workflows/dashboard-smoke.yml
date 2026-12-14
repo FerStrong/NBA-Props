@@ -249,6 +249,13 @@ jobs:
                   assert "Matchup" in await first.locator(".bpf-detail").inner_text()
                   await page.locator('#bpf-segment button[data-side="Under"]').click()
                   assert all("Under " in text for text in await page.locator("#bpf-results .bpf-line").all_inner_texts()), "Unders filter returned an over."
+                  await page.locator("#bpf-team-menu summary").click()
+                  await page.locator("#bpf-all").click()
+                  assert "All teams" in await page.locator("#bpf-result-sub").inner_text(), "Select all did not restore every team."
+                  await page.locator("#bpf-clear").click()
+                  assert await page.locator("#bpf-results .bpf-pick").count() == 0, "Clear teams did not clear the results."
+                  await page.locator("#bpf-all").click()
+                  assert "All teams" in await page.locator("#bpf-result-sub").inner_text(), "Select all did not refresh results."
                   await browser.close()
               assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
               print("Passed Best Props Finder team, direction, category, matchup, and progressive-detail checks.")
