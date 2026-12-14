@@ -148,7 +148,62 @@ def sync_boxscore_cache(players, cache_path=CACHE):
     return cache, failed
 
 
-def build(players, boxscores=None):
+def position_group(value):
+    """Normalize ESPN roster positions into broad G/F/C buckets."""
+    position = str(value or "").upper()
+    if "C" in position or "CENTER" in position:
+        return "C"
+    if "F" in position or "FORWARD" in position:
+        return "F"
+    if "G" in position or "GUARD" in position:
+        return "G"
+    return None
+
+
+def build_position_defense(players, roster):
+    """Build position splits from tracked player logs, exposing sample coverage."""
+    positions = {
+        str(player.get("espn_id") or player.get("id")): position_group(player.get("position"))
+        for player in roster
+    }
+    by_game = defaultdict(lambda: {"players": 0, **{key: 0 for key in METRICS}})
+    for player in players:
+        player_id = str(player.get("espn_id") or player.get("id") or "")
+        group = positions.get(player_id)
+        if not group:
+            continue
+        for game in player.get("G", []):
+            event_id = str(game.get("eid") or game.get("eventId") or game.get("d") or "")
+            opponent = opponent_code(game.get("o"))
+            if not event_id or not opponent or not number(game.get("min")):
+                continue
+            row = by_game[(opponent, group, event_id)]
+            row["players"] += 1
+            for metric in METRICS:
+                value = game.get(metric)
+                if isinstance(value, (int, float)):
+                    row[metric] += value
+
+    grouped = defaultdict(list)
+    for (opponent, group, _event_id), row in by_game.items():
+        if row["players"] >= 2:
+            grouped[(opponent, group)].append(row)
+
+    result = defaultdict(dict)
+    for (opponent, group), rows in grouped.items():
+        if len(rows) < 5:
+            continue
+        item = {
+            "games": len(rows),
+            "tracked_players_per_game": round(sum(row["players"] for row in rows) / len(rows), 1),
+        }
+        for metric in METRICS:
+            item[metric] = round(sum(row[metric] for row in rows) / len(rows), 2)
+        result[opponent][group] = item
+    return dict(result)
+
+
+def build(players, boxscores=None, roster=None):
     """Aggregate full boxscores, with tracked-player logs filling missing games."""
     boxscores = boxscores or {}
     # The persistent cache may contain boxscores from older seasons. Only use
@@ -158,6 +213,21 @@ def build(players, boxscores=None):
         for player in players for game in player.get("G", [])
         if game.get("eid") or game.get("eventId")
     }
+    # Recover event dates from player logs; ESPN event IDs are not chronological.
+    event_dates = {}
+    now = datetime.now(timezone.utc)
+    for player in players:
+        for game in player.get("G", []):
+            event_id = str(game.get("eid") or game.get("eventId") or "")
+            match = re.search(r"(\\d{1,2})/(\\d{1,2})", str(game.get("d", "")))
+            if event_id and match:
+                month, day = int(match.group(1)), int(match.group(2))
+                year = now.year - (1 if month > now.month + 6 else 0)
+                try:
+                    event_dates[event_id] = datetime(year, month, day).date().isoformat()
+                except ValueError:
+                    pass
+
     # One allowed-stat row per team per game. Cache entries are keyed by ESPN event id.
     game_rows = defaultdict(list)
     full_event_ids = set()
@@ -175,6 +245,7 @@ def build(players, boxscores=None):
                     continue
                 allowed = teams[opponent]
                 game_rows[team_code(defending_team)].append({
+                    "event_date": event_dates.get(str(event_id), ""),
                     "players": int(allowed.get("players") or 0),
                     "tpa_available": bool(allowed.get("tpa_available", "TPA" in allowed)),
                     **{key: number(allowed.get(key)) for key in METRICS},
@@ -193,6 +264,7 @@ def build(players, boxscores=None):
                 continue
             key = (event_id or date_match.group(0), opponent)
             row = fallback[key]
+            row["event_date"] = event_dates.get(event_id, "")
             row["players"] += 1
             for metric in METRICS:
                 value = game.get(metric)
@@ -210,9 +282,13 @@ def build(players, boxscores=None):
         rows = [row for row in rows if row.get("players", 0) >= 6]
         if not rows:
             continue
+        rows = sorted(rows, key=lambda row: row.get("event_date", ""), reverse=True)
+        recent_rows = rows[:10]
         item = {
             "games": len(rows),
             "coverage_players_per_game": round(sum(r["players"] for r in rows) / len(rows), 1),
+            "recent_games": len(recent_rows),
+            "recent_10": {},
         }
         for metric in METRICS:
             if metric == "TPA":
@@ -220,6 +296,12 @@ def build(players, boxscores=None):
                 item[metric] = round(sum(r[metric] for r in available) / len(available), 2) if len(available) == len(rows) and available else None
             else:
                 item[metric] = round(sum(r[metric] for r in rows) / len(rows), 2)
+            recent_values = [r[metric] for r in recent_rows if metric != "TPA" or r.get("tpa_available")]
+            item["recent_10"][metric] = (
+                round(sum(recent_values) / len(recent_values), 2)
+                if recent_values and (metric != "TPA" or len(recent_values) == len(recent_rows))
+                else None
+            )
         teams[team] = item
 
     league = {}
@@ -228,11 +310,20 @@ def build(players, boxscores=None):
                   if item["games"] and isinstance(item.get(metric), (int, float))]
         league[metric] = round(sum(values) / len(values), 2) if values else None
 
+    recent_league = {}
+    for metric in METRICS:
+        values = [item["recent_10"][metric] for item in teams.values()
+                  if item["recent_games"] and isinstance(item["recent_10"].get(metric), (int, float))]
+        recent_league[metric] = round(sum(values) / len(values), 2) if values else None
+
+    position_defense = build_position_defense(players, roster or [])
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "ESPN full game boxscores with tracked-player log fallback",
         "teams": teams,
         "league_average": league,
+        "recent_league_average": recent_league,
+        "position_defense": position_defense,
         "boxscore_games": len(full_event_ids),
         "player_log_fallback_games": sum(1 for row in fallback.values() if row["players"] >= 6),
         "three_point_attempts_available": any(
@@ -242,8 +333,9 @@ def build(players, boxscores=None):
 
 def main():
     players = json.loads((DATA / "players.json").read_text(encoding="utf-8"))
+    roster = json.loads((DATA / "league_players.json").read_text(encoding="utf-8"))
     cache, failures = sync_boxscore_cache(players)
-    output = build(players, cache)
+    output = build(players, cache, roster)
     output["boxscore_fetch_errors"] = len(failures)
     (DATA / "opponent_defense.json").write_text(
         json.dumps(output, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -100,6 +100,44 @@ class MatchupDataTests(unittest.TestCase):
         self.assertTrue(result["three_point_attempts_available"])
         self.assertEqual(result["boxscore_games"], 1)
 
+
+    def test_recent_defense_uses_latest_boxscore_games(self):
+        boxscores = {}
+        players = [{"G": [
+            {"eid": "game-new", "d": "Sat 12/12"},
+            {"eid": "game-old", "d": "Mon 11/30"},
+        ]}]
+        def teams(pts):
+            return {
+                "BOS": {"players": 10, "PTS": 100, "REB": 40, "AST": 20, "TPM": 10, "TPA": 30, "STL": 6, "BLK": 4, "TO": 12},
+                "NY": {"players": 10, "PTS": pts, "REB": 45, "AST": 25, "TPM": 12, "TPA": 36, "STL": 7, "BLK": 5, "TO": 14},
+            }
+        boxscores["game-new"] = {"teams": teams(130)}
+        boxscores["game-old"] = {"teams": teams(90)}
+        result = build(players, boxscores)
+        self.assertEqual(result["teams"]["BOS"]["PTS"], 110)
+        self.assertEqual(result["teams"]["BOS"]["recent_10"]["PTS"], 130)
+        self.assertEqual(result["teams"]["BOS"]["recent_games"], 2)
+
+    def test_position_defense_requires_coverage_and_groups_player_logs(self):
+        players = []
+        roster = []
+        for index in range(2):
+            player_id = str(100 + index)
+            roster.append({"espn_id": player_id, "position": "G"})
+            players.append({"espn_id": player_id, "G": [
+                {"eid": f"game-{day}", "d": f"Mon 12/{day}", "o": "vs BOS", "min": 30,
+                 "PTS": 15 + index, "REB": 3, "AST": 5, "TPM": 2, "TPA": 5,
+                 "STL": 1, "BLK": 0, "TO": 2}
+                for day in range(1, 6)
+            ]})
+        result = build(players, roster=roster)
+        guard = result["position_defense"]["BOS"]["G"]
+        self.assertEqual(guard["games"], 5)
+        self.assertEqual(guard["tracked_players_per_game"], 2)
+        self.assertEqual(guard["PTS"], 31)
+        self.assertNotIn("F", result["position_defense"]["BOS"])
+
     def test_cached_boxscores_from_other_seasons_are_ignored(self):
         def teams(bos_pts, ny_pts):
             return {
