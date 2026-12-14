@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T05:53:55+00:00",
+ "updated": "2026-12-14T12:37:33+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -1308,8 +1308,8 @@
    "last_game": "Sat 12/12"
   },
   "amari-williams": {
-   "games": 0,
-   "last_game": null
+   "games": 1,
+   "last_game": "Sun 12/13"
   },
   "anthony-edwards": {
    "games": 4,
@@ -2008,8 +2008,8 @@
    "last_game": "Sun 11/15"
   },
   "tobias-harris": {
-   "games": 0,
-   "last_game": null
+   "games": 1,
+   "last_game": "Sun 12/13"
   },
   "tolu-smith": {
    "games": 14,
