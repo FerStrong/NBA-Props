@@ -104,20 +104,20 @@ class MatchupDataTests(unittest.TestCase):
     def test_recent_defense_uses_latest_boxscore_games(self):
         boxscores = {}
         players = [{"G": [
-            {"eid": "game-new", "d": "Sat 12/12"},
-            {"eid": "game-old", "d": "Mon 11/30"},
+            {"eid": f"game-{day}", "d": f"Sat 12/{day}"}
+            for day in range(1, 12)
         ]}]
         def teams(pts):
             return {
                 "BOS": {"players": 10, "PTS": 100, "REB": 40, "AST": 20, "TPM": 10, "TPA": 30, "STL": 6, "BLK": 4, "TO": 12},
                 "NY": {"players": 10, "PTS": pts, "REB": 45, "AST": 25, "TPM": 12, "TPA": 36, "STL": 7, "BLK": 5, "TO": 14},
             }
-        boxscores["game-new"] = {"teams": teams(130)}
-        boxscores["game-old"] = {"teams": teams(90)}
+        for day in range(1, 12):
+            boxscores[f"game-{day}"] = {"teams": teams(90 if day == 1 else 130)}
         result = build(players, boxscores)
-        self.assertEqual(result["teams"]["BOS"]["PTS"], 110)
+        self.assertEqual(result["teams"]["BOS"]["PTS"], round((90 + 10 * 130) / 11, 2))
         self.assertEqual(result["teams"]["BOS"]["recent_10"]["PTS"], 130)
-        self.assertEqual(result["teams"]["BOS"]["recent_games"], 2)
+        self.assertEqual(result["teams"]["BOS"]["recent_games"], 10)
 
     def test_position_defense_requires_coverage_and_groups_player_logs(self):
         players = []
