@@ -89,7 +89,8 @@
  function render(list,selectedTeams){
   $("bpf-count").textContent=players.length+" players with game logs";
   $("bpf-result-title").textContent=list.length+" model picks";
-  $("bpf-result-sub").textContent=(selectedTeams.length===roster.length?"All teams":selectedTeams.length+" selected teams")+" · highest estimated probabilities first";
+  const totalTeams=new Set(roster.map(p=>p.teamAbbr).filter(Boolean)).size;
+  $("bpf-result-sub").textContent=(selectedTeams.length===totalTeams?"All teams":selectedTeams.length+" selected teams")+" · highest estimated probabilities first";
   if(!list.length){$("bpf-results").innerHTML='<div class="bpf-empty">No picks meet those filters right now. Try a lower target probability, fewer minimum games, or more teams.</div>';return;}
   $("bpf-results").innerHTML=list.map((r,i)=>{
    const name=esc(r.player.name),team=esc(r.player.teamName||r.player.teamAbbr||"NBA"),dir=r.over?"Over":"Under";
