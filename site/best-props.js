@@ -54,7 +54,8 @@
   for(const over of [true,false]){
    if(side!=="Both"&&((side==="Over")!==over))continue;
    let best=null;
-   for(let half=1;half<=limit*2;half++){
+   const halves=Array.from({length:limit*2},(_,i)=>i+1);if(over)halves.reverse();
+   for(const half of halves){
     const line=half/2;
     const weightedHits=values.reduce((sum,v,i)=>sum+(over?(v*factor.factor>line):(v*factor.factor<line))*Math.pow(.94,i),0);
     const weightedDecisions=values.reduce((sum,v,i)=>sum+((v*factor.factor===line)?0:Math.pow(.94,i)),0);
