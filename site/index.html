@@ -112,7 +112,7 @@ button:hover{transform:translateY(-1px);filter:brightness(1.08)}button:active{tr
 .workspace-tab:hover{transform:none;background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--tx)}
 .workspace-tab.active{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--sf)),color-mix(in srgb,var(--ac) 8%,var(--sf)));border-color:color-mix(in srgb,var(--ac) 40%,var(--ln));color:var(--ac);box-shadow:0 4px 14px #0002}
 .workspace-panel[hidden]{display:none!important}
-@media(max-width:560px){.workspace-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:18px 0 14px}.workspace-tab{min-width:0;padding:10px 8px}}
+@media(max-width:560px){.workspace-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:18px 0 14px}.workspace-tab{min-width:0;padding:10px 8px}}
 </style></head><body><main>
 <header class="hero-top"><div><div class="brand-kicker"><span class="brand-dot"></span> NBA analytics workspace</div><div class="hero-title-row"><h1>PROP LAB</h1><div class="hero-mark">PL</div></div><p class="sub">Your NBA player hub, prop research workspace, and prediction accuracy dashboard.</p><div class="hero-note"><span>30 NBA teams</span><span>Daily roster updates</span><span>Game-log based analysis</span></div></div></header>
 <nav class="workspace-tabs" role="tablist" aria-label="Prop Lab workspace">
