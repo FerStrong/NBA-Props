@@ -219,7 +219,7 @@ def build(players, boxscores=None, roster=None):
     for player in players:
         for game in player.get("G", []):
             event_id = str(game.get("eid") or game.get("eventId") or "")
-            match = re.search(r"(\\d{1,2})/(\\d{1,2})", str(game.get("d", "")))
+            match = re.search(r"(\d{1,2})/(\d{1,2})", str(game.get("d", "")))
             if event_id and match:
                 month, day = int(match.group(1)), int(match.group(2))
                 year = now.year - (1 if month > now.month + 6 else 0)
