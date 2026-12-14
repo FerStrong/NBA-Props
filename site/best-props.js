@@ -18,13 +18,17 @@
  let players=[],roster=[],defense=null,side="Both",ready=false;
  function initFilters(){
   const teams=[...new Set(roster.map(p=>p.teamAbbr).filter(Boolean))].sort();
-  $("bpf-teams").innerHTML=teams.map(ab=>{const p=roster.find(x=>x.teamAbbr===ab);return '<label><input type="checkbox" value="'+esc(ab)+'" checked> '+esc(p.teamName||ab)+'</label>'}).join("");
+  $("bpf-teams").innerHTML=teams.map(ab=>{const p=roster.find(x=>x.teamAbbr===ab);return '<label data-team="'+esc(ab.toLowerCase())+'" data-name="'+esc((p.teamName||ab).toLowerCase())+'"><input type="checkbox" value="'+esc(ab)+'" checked> '+esc(p.teamName||ab)+' <small>'+esc(ab)+'</small></label>'}).join("");
   $("bpf-opponent").innerHTML='<option value="">No matchup adjustment</option>'+teams.map(ab=>{const p=roster.find(x=>x.teamAbbr===ab);return '<option value="'+esc(ab)+'">'+esc(p.teamName||ab)+'</option>'}).join("");
   $("bpf-stats").innerHTML=Object.entries(STATS).map(([k,v])=>'<label><input type="checkbox" value="'+k+'" checked> '+esc(k)+'</label>').join("");
+  function updateTeamSummary(){const checked=$("bpf-teams").querySelectorAll("input:checked").length;$("bpf-team-summary").textContent=checked===teams.length?"All "+teams.length+" teams":checked===0?"No teams selected":checked+" team"+(checked===1?"":"s")+" selected";}
+  function filterTeamOptions(){const query=$("bpf-team-search").value.trim().toLowerCase();$("bpf-teams").querySelectorAll("label").forEach(label=>{label.hidden=!!query&&!((label.dataset.name||"").includes(query)||(label.dataset.team||"").includes(query));});}
   $("bpf-team-summary").textContent="All "+teams.length+" teams";
-  $("bpf-teams").addEventListener("change",()=>{const checked=$("bpf-teams").querySelectorAll("input:checked").length;$("bpf-team-summary").textContent=checked===teams.length?"All "+teams.length+" teams":checked+" team"+(checked===1?"":"s")+" selected";});
-  $("bpf-all").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=true);$("bpf-team-summary").textContent="All "+teams.length+" teams";run();};
-  $("bpf-clear").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=false);$("bpf-team-summary").textContent="No teams selected";run();};
+  $("bpf-team-search").addEventListener("input",filterTeamOptions);
+  $("bpf-teams").addEventListener("change",()=>{updateTeamSummary();run();});
+  $("bpf-select-visible").onclick=()=>{$("bpf-teams").querySelectorAll("label:not([hidden]) input").forEach(x=>x.checked=true);updateTeamSummary();run();};
+  $("bpf-all").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=true);updateTeamSummary();run();};
+  $("bpf-clear").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=false);updateTeamSummary();run();};
   $("bpf-team-menu").addEventListener("toggle",()=>{if($("bpf-team-menu").open){const close=e=>{if(!e.target.closest("#bpf-team-menu")){$("bpf-team-menu").open=false;document.removeEventListener("click",close)}};setTimeout(()=>document.addEventListener("click",close),0)}});
   $("bpf-segment").querySelectorAll("button").forEach(b=>b.onclick=()=>{side=b.dataset.side;$("bpf-segment").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));run()});
   ["bpf-run","bpf-target","bpf-min","bpf-opponent","bpf-limit"].forEach(id=>$(id).addEventListener(id==="bpf-run"?"click":"change",run));

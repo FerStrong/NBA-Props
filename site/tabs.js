@@ -1,7 +1,7 @@
 (() => {
  const tabs=[...document.querySelectorAll('.workspace-tab[role="tab"]')];
  const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
- if(tabs.length!==2||panels.some(panel=>!panel))return;
+ if(tabs.length!==3||panels.some(panel=>!panel))return;
  function activate(index,focus=false){
   tabs.forEach((tab,i)=>{
    const selected=i===index;
