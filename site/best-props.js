@@ -23,8 +23,8 @@
   $("bpf-stats").innerHTML=Object.entries(STATS).map(([k,v])=>'<label><input type="checkbox" value="'+k+'" checked> '+esc(k)+'</label>').join("");
   $("bpf-team-summary").textContent="All "+teams.length+" teams";
   $("bpf-teams").addEventListener("change",()=>{const checked=$("bpf-teams").querySelectorAll("input:checked").length;$("bpf-team-summary").textContent=checked===teams.length?"All "+teams.length+" teams":checked+" team"+(checked===1?"":"s")+" selected";});
-  $("bpf-all").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=true);$("bpf-team-summary").textContent="All "+teams.length+" teams";};
-  $("bpf-clear").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=false);$("bpf-team-summary").textContent="No teams selected";};
+  $("bpf-all").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=true);$("bpf-team-summary").textContent="All "+teams.length+" teams";run();};
+  $("bpf-clear").onclick=()=>{$("bpf-teams").querySelectorAll("input").forEach(x=>x.checked=false);$("bpf-team-summary").textContent="No teams selected";run();};
   $("bpf-team-menu").addEventListener("toggle",()=>{if($("bpf-team-menu").open){const close=e=>{if(!e.target.closest("#bpf-team-menu")){$("bpf-team-menu").open=false;document.removeEventListener("click",close)}};setTimeout(()=>document.addEventListener("click",close),0)}});
   $("bpf-segment").querySelectorAll("button").forEach(b=>b.onclick=()=>{side=b.dataset.side;$("bpf-segment").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));run()});
   ["bpf-run","bpf-target","bpf-min","bpf-opponent","bpf-limit"].forEach(id=>$(id).addEventListener(id==="bpf-run"?"click":"change",run));
