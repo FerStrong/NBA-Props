@@ -237,6 +237,7 @@ jobs:
                   await page.locator('#bpf-segment button[data-side="Over"]').click()
                   assert await page.locator("#bpf-results .bpf-pick").count() > 0
                   assert all("Over " in text for text in await page.locator("#bpf-results .bpf-line").all_inner_texts()), "Overs filter returned an under."
+                  await page.locator("#bpf-advanced summary").click()
                   for stat_box in await page.locator("#bpf-stats input").all():
                       await stat_box.uncheck()
                   await page.locator('#bpf-stats input[value="PTS"]').check()
