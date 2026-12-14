@@ -238,6 +238,7 @@ jobs:
                   assert "players with game logs" in await page.locator("#bpf-count").inner_text()
                   assert await page.locator("#bpf-stats input").count() == 11, "All prop categories should be available."
                   await page.locator("#bpf-team-menu summary").click()
+                  await page.locator("#bpf-clear").click()
                   await page.locator("#bpf-team-search").fill("Lakers")
                   assert await page.locator("#bpf-teams label:visible").count() == 1, "Best Props team search did not narrow to the Lakers."
                   assert "Los Angeles Lakers" in await page.locator("#bpf-teams label:visible").first.inner_text()
