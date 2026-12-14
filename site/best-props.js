@@ -4,7 +4,7 @@
  const $=id=>document.getElementById(id);
  const STATS={
   PTS:{label:"Points",keys:["PTS"]},REB:{label:"Rebounds",keys:["REB"]},AST:{label:"Assists",keys:["AST"]},
-  "3PM":{label:"Three-pointers",keys:["TPM","TPA"]},STL:{label:"Steals",keys:["STL"]},BLK:{label:"Blocks",keys:["BLK"]},TO:{label:"Turnovers",keys:["TO"]},
+  "3PM":{label:"Three-pointers",keys:["TPM"]},STL:{label:"Steals",keys:["STL"]},BLK:{label:"Blocks",keys:["BLK"]},TO:{label:"Turnovers",keys:["TO"]},
   PRA:{label:"Points + rebounds + assists",keys:["PTS","REB","AST"]},PR:{label:"Points + rebounds",keys:["PTS","REB"]},
   PA:{label:"Points + assists",keys:["PTS","AST"]},RA:{label:"Rebounds + assists",keys:["REB","AST"]}
  };
@@ -35,12 +35,21 @@
  function matchupFactor(stat,opp){
   if(!opp||!defense?.teams?.[opp]||!defense?.league_average)return {factor:1,label:"No matchup adjustment",detail:"No opponent selected"};
   const team=defense.teams[opp],league=defense.league_average,keys=STATS[stat].keys;
-  if(stat==="3PM"){
-   const makeRatio=team.TPM/league.TPM,attemptRatio=team.TPA/league.TPA,ratio=(makeRatio+attemptRatio)/2;
-   return {factor:1+.5*(ratio-1),label:ratio>1.06?"Favorable":ratio<.94?"Unfavorable":"Neutral",detail:"Opponent allows "+team.TPM.toFixed(1)+" threes and "+team.TPA.toFixed(1)+" attempts per game"};
+  const sum=(obj,ks)=>ks.reduce((n,k)=>n+(Number(obj[k])||0),0);
+  const allowed=sum(team,keys),leagueAllowed=sum(league,keys);
+  if(!leagueAllowed)return {factor:1,label:"No matchup adjustment",detail:"League comparison unavailable"};
+  const ranked=Object.entries(defense.teams).filter(([,v])=>v.games).sort((a,b)=>sum(b[1],keys)-sum(a[1],keys));
+  let rank=ranked.findIndex(([code])=>code===opp)+1,total=ranked.length;
+  let ratio=allowed/leagueAllowed,detail="Opponent allows "+keys.map(k=>team[k].toFixed(1)+" "+k).join(" / ")+" per game";
+  if(stat==="3PM"&&Number.isFinite(team.TPA)&&league.TPA){
+   const attemptsRanked=Object.entries(defense.teams).filter(([,v])=>v.games&&Number.isFinite(v.TPA)).sort((a,b)=>b[1].TPA-a[1].TPA);
+   const attemptsRank=attemptsRanked.findIndex(([code])=>code===opp)+1,attemptsTotal=attemptsRanked.length;
+   if(attemptsRank&&attemptsTotal)rank=Math.max(1,Math.min(total,Math.round((((rank-.5)/total)+((attemptsRank-.5)/attemptsTotal))/2*total+.5)));
+   ratio=((team.TPM/league.TPM)+(team.TPA/league.TPA))/2;
+   detail="Opponent allows "+team.TPM.toFixed(1)+" threes and "+team.TPA.toFixed(1)+" attempts per game";
   }
-  const ratio=keys.reduce((a,k)=>a+(team[k]/league[k]),0)/keys.length;
-  return {factor:1+.5*(ratio-1),label:ratio>1.06?"Favorable":ratio<.94?"Unfavorable":"Neutral",detail:"Opponent allows "+keys.map(k=>team[k].toFixed(1)+" "+k).join(" / ")+" per game"};
+  const label=rank<=3?"Very favorable":rank<=8?"Favorable":rank>=28?"Very unfavorable":rank>=23?"Unfavorable":"Neutral";
+  return {factor:1+.5*(ratio-1),label,detail,rank,total,allowed,league:leagueAllowed,games:team.games};
  }
  function analyze(player,stat,opponent,target,minGames){
   const raw=Array.isArray(player.G)?player.G:[],games=raw.filter(g=>Number(g.min)>0&&Number.isFinite(metric(g,stat)));
