@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T11:33:29+00:00",
+ "updated": "2026-12-23T11:34:46+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -20,16 +20,16 @@
    "last_game": "Sun 12/20"
   },
   "aday-mara": {
-   "games": 23,
-   "last_game": "Sun 12/20"
+   "games": 24,
+   "last_game": "Tue 12/22"
   },
   "adem-bona": {
    "games": 21,
    "last_game": "Mon 12/21"
   },
   "aj-dybantsa": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "aj-green": {
    "games": 29,
@@ -48,16 +48,16 @@
    "last_game": "Wed 12/16"
   },
   "alex-sarr": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "alijah-martin": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "allen-graves": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "alperen-sengun": {
    "games": 26,
@@ -88,12 +88,12 @@
    "last_game": "Mon 12/21"
   },
   "anthony-davis": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "ausar-thompson": {
-   "games": 27,
-   "last_game": "Sun 12/20"
+   "games": 28,
+   "last_game": "Tue 12/22"
   },
   "austin-reaves": {
    "games": 23,
@@ -116,12 +116,12 @@
    "last_game": "Sun 12/20"
   },
   "bennett-stirtz": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "bilal-coulibaly": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "bobby-portis": {
    "games": 29,
@@ -144,16 +144,16 @@
    "last_game": "Mon 12/21"
   },
   "brandin-podziemski": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "brandon-miller": {
    "games": 26,
    "last_game": "Mon 12/21"
   },
   "brandon-williams": {
-   "games": 21,
-   "last_game": "Sun 12/20"
+   "games": 22,
+   "last_game": "Tue 12/22"
   },
   "brayden-burries": {
    "games": 31,
@@ -168,12 +168,12 @@
    "last_game": "Mon 12/21"
   },
   "brooks-barnhizer": {
-   "games": 18,
-   "last_game": "Sun 12/20"
+   "games": 19,
+   "last_game": "Tue 12/22"
   },
   "bub-carrington": {
-   "games": 23,
-   "last_game": "Sun 12/20"
+   "games": 24,
+   "last_game": "Tue 12/22"
   },
   "buddy-hield": {
    "games": 27,
@@ -184,8 +184,8 @@
    "last_game": "Sun 11/22"
   },
   "caleb-martin": {
-   "games": 20,
-   "last_game": "Sat 12/19"
+   "games": 21,
+   "last_game": "Tue 12/22"
   },
   "cam-spencer": {
    "games": 31,
@@ -212,8 +212,8 @@
    "last_game": "Mon 12/14"
   },
   "charles-bassey": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "christian-anderson": {
    "games": 27,
@@ -236,16 +236,16 @@
    "last_game": "Mon 12/14"
   },
   "collin-murray-boyles": {
-   "games": 22,
-   "last_game": "Sun 12/20"
+   "games": 23,
+   "last_game": "Tue 12/22"
   },
   "collin-sexton": {
    "games": 28,
    "last_game": "Mon 12/21"
   },
   "cooper-flagg": {
-   "games": 26,
-   "last_game": "Sat 12/19"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "corey-kispert": {
    "games": 21,
@@ -264,12 +264,12 @@
    "last_game": "Wed 11/25"
   },
   "daniel-gafford": {
-   "games": 27,
-   "last_game": "Sat 12/19"
+   "games": 28,
+   "last_game": "Tue 12/22"
   },
   "daniss-jenkins": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "danny-wolf": {
    "games": 24,
@@ -368,8 +368,8 @@
    "last_game": "Wed 12/16"
   },
   "duncan-robinson": {
-   "games": 21,
-   "last_game": "Sun 12/20"
+   "games": 22,
+   "last_game": "Tue 12/22"
   },
   "dylan-cardwell": {
    "games": 19,
@@ -400,12 +400,12 @@
    "last_game": "Sun 12/20"
   },
   "gary-payton-ii": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "georges-niang": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "giannis-antetokounmpo": {
    "games": 27,
@@ -420,16 +420,16 @@
    "last_game": "Mon 12/21"
   },
   "graham-ike": {
-   "games": 16,
-   "last_game": "Wed 12/16"
+   "games": 17,
+   "last_game": "Tue 12/22"
   },
   "grayson-allen": {
    "games": 24,
    "last_game": "Mon 12/21"
   },
   "gui-santos": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "harrison-barnes": {
    "games": 27,
@@ -444,8 +444,8 @@
    "last_game": "Sun 12/20"
   },
   "immanuel-quickley": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "isaac-okoro": {
    "games": 29,
@@ -460,8 +460,8 @@
    "last_game": "Fri 12/18"
   },
   "isaiah-hartenstein": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "isaiah-jackson": {
    "games": 26,
@@ -476,8 +476,8 @@
    "last_game": "Mon 12/21"
   },
   "ja-kobe-walter": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "jabari-smith-jr": {
    "games": 29,
@@ -536,24 +536,24 @@
    "last_game": "Mon 12/21"
   },
   "jamal-shead": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "james-harden": {
    "games": 28,
    "last_game": "Mon 12/21"
   },
   "jamison-battle": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "jarace-walker": {
    "games": 22,
    "last_game": "Thu 12/17"
   },
   "jared-mccain": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "jarred-vanderbilt": {
    "games": 21,
@@ -572,8 +572,8 @@
    "last_game": "Mon 12/21"
   },
   "javonte-green": {
-   "games": 23,
-   "last_game": "Sun 12/20"
+   "games": 24,
+   "last_game": "Tue 12/22"
   },
   "jaxson-hayes": {
    "games": 26,
@@ -620,8 +620,8 @@
    "last_game": "Thu 12/17"
   },
   "john-collins": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "jonathan-kuminga": {
    "games": 29,
@@ -716,8 +716,8 @@
    "last_game": "Mon 12/21"
   },
   "kenrich-williams": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "kentavious-caldwell-pope": {
    "games": 29,
@@ -732,8 +732,8 @@
    "last_game": "Sun 12/20"
   },
   "kevin-huerter": {
-   "games": 27,
-   "last_game": "Sun 12/20"
+   "games": 28,
+   "last_game": "Tue 12/22"
   },
   "keyonte-george": {
    "games": 29,
@@ -744,8 +744,8 @@
    "last_game": "Mon 12/21"
   },
   "khris-middleton": {
-   "games": 21,
-   "last_game": "Sun 12/20"
+   "games": 22,
+   "last_game": "Tue 12/22"
   },
   "kingston-flemings": {
    "games": 24,
@@ -780,8 +780,8 @@
    "last_game": "Wed 12/16"
   },
   "kyshawn-george": {
-   "games": 29,
-   "last_game": "Sun 12/20"
+   "games": 30,
+   "last_game": "Tue 12/22"
   },
   "labaron-philon-jr": {
    "games": 19,
@@ -812,8 +812,8 @@
    "last_game": "Mon 12/21"
   },
   "lj-cryer": {
-   "games": 17,
-   "last_game": "Wed 12/16"
+   "games": 18,
+   "last_game": "Tue 12/22"
   },
   "luguentz-dort": {
    "games": 26,
@@ -860,8 +860,8 @@
    "last_game": "Mon 12/21"
   },
   "max-christie": {
-   "games": 24,
-   "last_game": "Sat 12/19"
+   "games": 25,
+   "last_game": "Tue 12/22"
   },
   "max-strus": {
    "games": 22,
@@ -908,8 +908,8 @@
    "last_game": "Wed 12/16"
   },
   "morez-johnson-jr": {
-   "games": 26,
-   "last_game": "Sat 12/19"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "moritz-wagner": {
    "games": 20,
@@ -928,8 +928,8 @@
    "last_game": "Mon 12/21"
   },
   "naji-marshall": {
-   "games": 24,
-   "last_game": "Sat 12/19"
+   "games": 25,
+   "last_game": "Tue 12/22"
   },
   "nate-ament": {
    "games": 26,
@@ -960,8 +960,8 @@
    "last_game": "Mon 12/21"
   },
   "nique-clifford": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "noa-essengue": {
    "games": 26,
@@ -1020,8 +1020,8 @@
    "last_game": "Sun 12/20"
   },
   "paul-reed": {
-   "games": 22,
-   "last_game": "Sun 12/20"
+   "games": 23,
+   "last_game": "Tue 12/22"
   },
   "payton-pritchard": {
    "games": 26,
@@ -1056,16 +1056,16 @@
    "last_game": "Sun 12/20"
   },
   "rj-barrett": {
-   "games": 19,
-   "last_game": "Sun 12/20"
+   "games": 20,
+   "last_game": "Tue 12/22"
   },
   "robert-williams-iii": {
    "games": 23,
    "last_game": "Mon 12/21"
   },
   "ronald-holland-ii": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "royce-o-neale": {
    "games": 18,
@@ -1112,8 +1112,8 @@
    "last_game": "Mon 12/21"
   },
   "santi-aldama": {
-   "games": 18,
-   "last_game": "Sat 12/19"
+   "games": 19,
+   "last_game": "Tue 12/22"
   },
   "scoot-henderson": {
    "games": 29,
@@ -1124,8 +1124,8 @@
    "last_game": "Wed 12/16"
   },
   "shai-gilgeous-alexander": {
-   "games": 27,
-   "last_game": "Sun 12/20"
+   "games": 28,
+   "last_game": "Tue 12/22"
   },
   "sidy-cissoko": {
    "games": 29,
@@ -1168,16 +1168,16 @@
    "last_game": "Mon 12/21"
   },
   "trae-young": {
-   "games": 29,
-   "last_game": "Sun 12/20"
+   "games": 30,
+   "last_game": "Tue 12/22"
   },
   "trayce-jackson-davis": {
    "games": 15,
    "last_game": "Wed 12/2"
   },
   "tre-johnson": {
-   "games": 26,
-   "last_game": "Fri 12/18"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "tre-jones": {
    "games": 29,
@@ -1236,28 +1236,28 @@
    "last_game": "Mon 12/21"
   },
   "walter-clayton-jr": {
-   "games": 26,
-   "last_game": "Sat 12/19"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "wendell-carter-jr": {
    "games": 27,
    "last_game": "Mon 12/21"
   },
   "will-richard": {
-   "games": 25,
-   "last_game": "Sun 12/20"
+   "games": 26,
+   "last_game": "Tue 12/22"
   },
   "will-riley": {
-   "games": 26,
-   "last_game": "Sun 12/20"
+   "games": 27,
+   "last_game": "Tue 12/22"
   },
   "yaxel-lendeborg": {
-   "games": 28,
-   "last_game": "Sun 12/20"
+   "games": 29,
+   "last_game": "Tue 12/22"
   },
   "zaccharie-risacher": {
-   "games": 27,
-   "last_game": "Sat 12/19"
+   "games": 28,
+   "last_game": "Tue 12/22"
   },
   "zach-collins": {
    "games": 17,
@@ -1516,8 +1516,8 @@
    "last_game": "Wed 12/16"
   },
   "ebuka-okorie": {
-   "games": 11,
-   "last_game": "Sun 12/20"
+   "games": 12,
+   "last_game": "Tue 12/22"
   },
   "elijah-harkless": {
    "games": 11,
@@ -1572,8 +1572,8 @@
    "last_game": "Sat 12/12"
   },
   "isaiah-joe": {
-   "games": 17,
-   "last_game": "Sun 12/20"
+   "games": 18,
+   "last_game": "Tue 12/22"
   },
   "ja-morant": {
    "games": 14,
@@ -1704,8 +1704,8 @@
    "last_game": null
   },
   "josh-dix": {
-   "games": 12,
-   "last_game": "Sun 12/20"
+   "games": 13,
+   "last_game": "Tue 12/22"
   },
   "joshua-jefferson": {
    "games": 2,
@@ -1736,8 +1736,8 @@
    "last_game": "Sun 12/20"
   },
   "kam-jones": {
-   "games": 0,
-   "last_game": null
+   "games": 1,
+   "last_game": "Mon 12/21"
   },
   "karim-lopez": {
    "games": 7,
@@ -1800,12 +1800,12 @@
    "last_game": "Mon 11/23"
   },
   "malachi-smith": {
-   "games": 9,
-   "last_game": "Sun 12/20"
+   "games": 10,
+   "last_game": "Tue 12/22"
   },
   "malevy-leons": {
-   "games": 13,
-   "last_game": "Wed 12/16"
+   "games": 14,
+   "last_game": "Tue 12/22"
   },
   "malik-dia": {
    "games": 2,
@@ -1848,16 +1848,16 @@
    "last_game": null
   },
   "moussa-cisse": {
-   "games": 16,
-   "last_game": "Sat 12/19"
+   "games": 17,
+   "last_game": "Tue 12/22"
   },
   "nae-qwan-tomlin": {
    "games": 0,
    "last_game": null
   },
   "nate-bittle": {
-   "games": 5,
-   "last_game": "Sun 12/20"
+   "games": 6,
+   "last_game": "Tue 12/22"
   },
   "nic-claxton": {
    "games": 19,
@@ -1872,8 +1872,8 @@
    "last_game": "Fri 12/18"
   },
   "nikola-topic": {
-   "games": 8,
-   "last_game": "Sun 12/20"
+   "games": 9,
+   "last_game": "Tue 12/22"
   },
   "noah-penda": {
    "games": 0,
