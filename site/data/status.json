@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:42:03+00:00",
+ "updated": "2026-12-25T11:23:49+00:00",
  "source": "ESPN game-log data (unofficial endpoint, not an official API)",
  "season": 2026,
  "players": {
@@ -1679,6 +1679,10 @@
    "games": 2,
    "last_game": "Wed 12/16"
   },
+  "johni-broome": {
+   "games": 7,
+   "last_game": "Mon 12/21"
+  },
   "johnny-furphy": {
    "games": 3,
    "last_game": "Wed 12/23"
@@ -1712,8 +1716,8 @@
    "last_game": "Wed 12/23"
   },
   "julian-phillips": {
-   "games": 0,
-   "last_game": null
+   "games": 1,
+   "last_game": "Wed 12/23"
   },
   "julian-reese": {
    "games": 6,
@@ -1794,6 +1798,10 @@
   "lauri-markkanen": {
    "games": 15,
    "last_game": "Wed 12/23"
+  },
+  "lawson-lovering": {
+   "games": 7,
+   "last_game": "Sat 12/5"
   },
   "liam-mcneeley": {
    "games": 11,
@@ -2089,9 +2097,7 @@
   "Henri Veesaar: ESPN's reply has a different shape than expected; kept the previous data",
   "Izaiyah Nelson: ESPN's reply has a different shape than expected; kept the previous data",
   "Jayden Quaintance: ESPN's reply has a different shape than expected; kept the previous data",
-  "Johni Broome: ESPN kept failing: https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4433569/gamelog",
   "Kylan Boswell: ESPN's reply has a different shape than expected; kept the previous data",
-  "Lawson Lovering: ESPN kept failing: https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4596528/gamelog",
   "Richie Saunders: ESPN's reply has a different shape than expected; kept the previous data",
   "Thomas Sorber: ESPN's reply has a different shape than expected; kept the previous data"
  ]
